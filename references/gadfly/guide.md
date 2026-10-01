@@ -30,7 +30,15 @@ Run it when any of these holds:
 - **Repeat friction** — the same constraint in `FRICTION.md` twice, and neither changing the rule nor changing the code is defensible.
 - **A hunch** — the user offers an analogy or a half-formed direction. This is the most productive trigger; see the section on hunches.
 
-**Budget: one round, at most three framings including the default, output of about twenty lines.** A gadfly that produces an essay has turned deliberation into procrastination. If one round does not converge, the answer is a probe (terminal state B), not a second round of argument.
+**Budget: one comparison round is a convergence checkpoint, not a hard limit; keep at most three live framings including the default and a compact final Frame.** Deepen when consequential assumptions or user trade-offs remain unresolved and the discussion is making progress. If evidence can separate the paths, run a probe (terminal state B) instead of extending the argument. More discussion should resolve choices, not produce an essay.
+
+## Proposal-first path work and Producer re-entry
+
+Read [Design Dialogue](../design-dialogue.md) when consequential decisions remain unresolved or the user asks for deep examination. Present a recommended path with its key assumptions and costs for comment after doing the comparison; do not begin with a requirements questionnaire.
+
+Deepen automatically when fragile assumptions, rival framings, or a hunch's breakpoint expose important choices. Resolve facts yourself with inspection or probes. When the unresolved choice concerns the goal, scope, priority, or acceptable cost, read [Producer](../producer/guide.md) and carry back the exact blocker and evidence. Keep settled goals in force until the user changes them; do not weaken a requirement to make a framing win.
+
+After Producer resolves that choice, update only affected assumptions and framings and resume this loop. Every switch must advance a concrete decision. Do not bounce between modes when another inspection or experiment would supply the missing evidence.
 
 ## The one rule that governs everything else
 
@@ -55,7 +63,7 @@ Corollary: **the default gets written down as a framing too.** It is the path no
 2. **List its load-bearing assumptions.** Three to five things the default silently takes as given: "formulas are written, not generated"; "the spreadsheet is a calculator"; "the whole string exists in one place at some point". An assumption is load-bearing if negating it changes one of the two blanks.
 3. **Generate rivals by breaking assumptions, not by brainstorming.** Each rival negates one load-bearing assumption and follows the consequence all the way through. The moves that reliably produce real rivals are in `drills.md`: lift to the class, change the representation, move where correctness lives, freeze what varies, start from the oracle. At most two rivals. **Write every rival before judging any of them** — evaluating while generating collapses back to the default within a sentence.
 4. **Find each framing's breakpoint.** Every framing fails somewhere, and an analogy always does. Name where. Then write the line that matters most: *what the break forces*. "Like Java → JVM" breaks because a spreadsheet has no loops and no mutable state; that forces the intermediate layer to be static dataflow, with bounded loops unrolled into rows. A breakpoint that forces nothing is just a caveat. One that forces a shape is often the most valuable line in the output.
-5. **Decide, or probe.** See the terminal states below.
+5. **Recommend, resolve, or probe.** Present the strongest path and its trade-offs for comment when a user decision remains. Return to Producer for unresolved intent; probe technical hypotheses. When the task already authorizes the choice and no consequential user trade-off remains, decide without adding an approval gate. See the terminal states below.
 6. **Pin the winner.** Turn it into an invariant, an oracle, and prohibitions, as described under "Pinning". An unpinned frame is the second failure above, waiting to happen.
 
 ## When the user brings a hunch
@@ -95,7 +103,9 @@ Rival 1:     <one line> · breaks: <assumption> · hard part: <…> · checked a
 Rival 2:     <optional, same shape>
 Breakpoints: <framing> breaks at <…> → forces <…>
 Decision:    A | B | C — <one line why>
+Constraints: <consequential intent decisions and reasons; only when needed>
 Probes:      (B only) <experiment> — eliminates <framing> if <result>
+Open:        <remaining assumptions or deferred scope; only when needed>
 Invariant:   <statement> — check: <command>
 Oracle:      <what verifies correctness, and whose semantics it uses>
 ```
@@ -105,6 +115,9 @@ Oracle:      <what verifies correctness, and whose semantics it uses>
 ## Self-check before you finish
 
 - Did I write down the default, with its two blanks, before generating anything else?
+- Did I recommend a concrete path for comment when a user trade-off remained?
+- Did I return a goal conflict to Producer rather than silently relaxing the goal?
+- Did I investigate technical uncertainty instead of asking the user to guess?
 - Does every rival change *the hard part* or *checked at*? Or is one of them a library swap?
 - Did I judge any framing before all of them were written?
 - For every analogy, did I name where it breaks and what the break forces?

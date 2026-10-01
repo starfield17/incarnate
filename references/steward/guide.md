@@ -38,6 +38,8 @@ Do not choose between Steward and Surveyor based on repository age. Choose based
 
 This distinction is deliberate: Steward owns **change discipline**; Surveyor owns **change topology**; Gadfly owns **the solution path** when that path, rather than the change, is what keeps failing.
 
+Consume the settled completion scenario, non-goals, consequential reasons, and any Frame/check from earlier work. Do not repeat the intent interview. Choose cheap, reversible implementation details yourself within the contract. For a newly exposed consequential behavior or contract trade-off, use [Design Dialogue](../design-dialogue.md) narrowly and propose a concrete change for comment. Return to Producer only for a goal/scope decision exposed by new evidence or the user's change; return to Gadfly when the path fails. Preserve unaffected decisions and existing authorization.
+
 If a tier-4 signal appears after Steward has already been selected, do not keep going under Steward just because the session started here. Read [Surveyor](../surveyor/guide.md) and apply its boundary procedure to the structural part, then return to this loop for the implementation.
 
 ## The one rule that governs everything else

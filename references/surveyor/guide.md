@@ -39,6 +39,12 @@ surveyor → steward → steward → surveyor → steward → ...
 
 **Budget: one new level of structure and one new command.** If the plan involves moving most of the files, it is the wrong plan — read `retrofit.md`.
 
+## Consume settled intent and path
+
+Use the existing completion scenario, non-goals, decision reasons, and any Frame invariant as inputs. Make cheap, reversible structural details within those constraints yourself; do not repeat Producer's intent discussion.
+
+When a new boundary choice exposes a consequential trade-off, use [Design Dialogue](../design-dialogue.md) narrowly: propose the boundary and its cost for comment. Return to Producer for a newly exposed goal/scope decision or to Gadfly when evidence calls the solution path into question. Carry the concrete blocker and preserve unrelated decisions. Once resolved, return here for the executable boundary work.
+
 ## The one rule that governs everything else
 
 Every sentence you are tempted to write into a repository instruction file is a fact, a rule, or an opinion.

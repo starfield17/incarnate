@@ -19,17 +19,23 @@ If two plausible answers lead to the same document, don't ask. This single filte
 Producer that runs on everything is worse than no Producer. Skip it, say nothing about it, and just do the work when:
 
 - The task is small enough that building it costs less than discussing it (a shell one-liner, a regex, a 20-line script).
-- The user already wrote a detailed description, or handed over a spec, PRD, or issue.
-- The work is on an existing codebase — a fix, a refactor, a feature addition — unless the project's goal or scope is explicitly being reconsidered.
+- The user already supplied a detailed description, spec, PRD, or issue with no consequential intent gaps or contradictions.
+- The work is on an existing codebase — a fix, a refactor, a feature addition — unless the project's goal or scope is being reconsidered, or new evidence exposes an unresolved intent trade-off. Reopen only the affected choice.
 - The user is clearly mid-flow and asked for one specific thing.
 
-Run it when someone is proposing a *new* thing and the purpose behind it is fog, or when an existing project's goal or scope is explicitly reopened. If unsure, one sentence is enough to check: "Quick check before I start — is this a throwaway or something you'll keep using?" The answer routes you.
+Run it when someone is proposing a *new* thing and the purpose behind it is fog, or when an existing project's goal or scope needs a decision. Infer a likely tier and propose the corresponding small plan; ask about throwaway versus continued use only when the distinction changes the plan materially.
 
-Budget: **at most 2 rounds of questions** before producing an output. If it isn't clear after 2, that itself is the answer — go to termination state B (spike first). A Producer that runs a 20-question interview has become the over-engineering it exists to prevent.
+Budget: **two proposal/comment rounds are a convergence checkpoint, not a hard limit.** Continue deeper when consequential choices remain and each round makes progress. Use a spike when experience with a crude version would clarify the goal; do not use it to evade a user trade-off. Keep each proposal proportionate and stop once the scope and completion scenario are clear enough.
+
+## Proposal-first intent work
+
+Read [Design Dialogue](../design-dialogue.md) when important intent decisions remain open or the user requests deep examination. Trigger deeper discussion automatically for conflicting goals, an unclear completion scenario, a means without a purpose, or a scope choice that changes product identity.
+
+Propose the smallest complete plan and its consequential assumptions before asking for parameters. Let comments reveal what matters, then deepen only those choices and their dependencies. Preserve unaffected decisions. Technical uncertainty goes to evidence or Gadfly; user priorities stay here.
 
 ## Step 1 — The fork: do they want the thing, or want to make the thing?
 
-Ask this first, because it decides whether the rest of the process even applies.
+Settle this first, usually by inference, because it decides whether the rest of the process even applies.
 
 - **Consumer intent** — "I want a working RSS reader." The build is a means. Existing solutions are on the table, and the best outcome may be that no code gets written at all.
 - **Craft intent** — "I want to understand how feed parsing and incremental sync work." The build is the point. Recommending an off-the-shelf tool here is actively unhelpful; reinventing the wheel is the objective, and efficiency arguments do not apply.
@@ -62,7 +68,7 @@ State an assumption and invite objections:
 
 This gets more signal than five open questions, costs the user less effort, and has a useful side effect: it shows them how much can be left out. That demonstration *is* the granularity calibration.
 
-Everything about scale, persistence, concurrency, and deployment collapses into one choice of tier. Ask for the tier, not the parameters.
+Use the tier to derive defaults for scale, persistence, concurrency, and deployment. Infer the tier and present its concrete consequences for comment; do not require the user to learn the tier vocabulary or answer each parameter.
 
 | Tier | What it means | Consequences |
 |---|---|---|
@@ -81,9 +87,11 @@ Tier and delivery settle what the thing is *for*. They do not settle what kind o
 
 This is the same move as the challenged defaults above, aimed at the solution path instead of the requirements: state the path that would happen by default, and make it survive an objection.
 
+Carry the completion scenario and relevant constraints into Gadfly. If path analysis exposes a goal, priority, or acceptable-cost conflict, resolve that choice here before continuing. Return with the decision and its reason; update only the affected plan and prohibitions. A mode switch must name a specific blocker, not restart the interview.
+
 ## Step 4 — Derive the do-not-build list
 
-Do not ask the user what to prohibit. They have no idea what an agent will over-build. Derive the list from the tier and delivery form, then show it for a yes/no.
+Derive the prohibitions from the tier, delivery form, and chosen Frame. Include them in the proposed plan for comment; do not add a separate yes/no approval step for each list or rule.
 
 Two properties make an entry work:
 
@@ -189,6 +197,8 @@ Done when: <one checkable scenario, at most three>
 Delivery: <exactly how it gets launched>
 Quality: <one or two observable trade-offs>
 Avoid: <likely wrong direction> → <preferred response>
+Decisions: <consequential choices and short reasons; omit if obvious>
+Open: <remaining assumptions or experiments; omit if none>
 
 ## Do not build
 - N1 <mechanically checkable prohibition>
@@ -205,12 +215,15 @@ Avoid: <likely wrong direction> → <preferred response>
 - Reusing: <library or project>
 
 ## Found · Not doing
-(append-only; the agent may add here and may not edit anything above)
+(during implementation, append here without changing the spec above;
+ an authorized Producer re-entry may revise only affected decisions)
 ```
 
 The **Intent** line isn't decoration. A prohibition list is an enumeration and enumerations are never complete; craft-vs-consumer is the generative rule that lets the agent decide the cases the list didn't anticipate. Lookup table and rule, both needed.
 
-The **Found · Not doing** section is a pressure valve, and also the user's backlog. If it grows fast, that's a signal in itself — the definition of done was drawn in the wrong place.
+The **Found · Not doing** section is a pressure valve, and also the user's backlog. If it grows fast, that's a signal in itself — the definition of done was drawn in the wrong place. During implementation the spec stays fixed; an authorized Producer re-entry may update affected decisions and their reasons without rewriting settled scope.
+
+Hand off the goal, non-goals, completion scenario, and consequential reasons together with remaining assumptions and any adopted Frame. Surveyor and Steward use these as inputs rather than repeating the intent discussion.
 
 ## How the four canonical cases resolve
 
@@ -225,6 +238,8 @@ The **Found · Not doing** section is a pressure valve, and also the user's back
 ## Self-check before you output
 
 - Did I ask anything whose answer wouldn't have changed the document?
+- Did I offer a concrete plan for comment before asking for parameters?
+- Did each deeper round or Gadfly handoff resolve a consequential choice rather than repeat the discussion?
 - Is every prohibition something a third party could verify by reading the code?
 - Did I recommend an existing tool to someone with craft intent? (bad)
 - Did I generate a full document for a ten-line script? (bad)
