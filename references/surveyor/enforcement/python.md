@@ -1,53 +1,35 @@
 # Python
 
-Python has no language-level module privacy, so enforcement is level 2: a lint
-step. Use [Import Linter](https://import-linter.readthedocs.io).
+Use Import Linter for dependency policy, one existing type checker for static contracts, and Ruff for useful bug-finding diagnostics. Python module privacy and type annotations are not runtime enforcement.
 
-```bash
-pip install import-linter
-```
+## Import boundaries
 
-Config lives in `.importlinter`, `setup.cfg`, or `pyproject.toml` (under
-`[tool.importlinter]`). The command is `lint-imports`.
-
-## A complete `.importlinter`
+Adapt `.importlinter` to existing packages. Choose independence only where modules genuinely must not depend on each other; do not combine an independence rule with a claim that those same modules may use each other's API.
 
 ```ini
 [importlinter]
 root_package = myapp
+include_external_packages = True
 
-# Modules cannot import each other at all. The strongest and cheapest contract.
-# Use this first; fall back to `forbidden` only where a dependency is real.
-[importlinter:contract:independent-modules]
-name = Capability modules are independent
-type = independence
-modules =
+[importlinter:contract:training-internals]
+name = Only training may import training internals
+type = protected
+protected_modules =
+    myapp.modules.training.internal
+allowed_importers =
     myapp.modules.training
-    myapp.modules.inference
-    myapp.modules.datasets
 
-# Where a dependency is legitimate, allow the module but forbid its internals.
-[importlinter:contract:no-internals]
-name = Nothing reaches into another module's internals
+[importlinter:contract:training-direction]
+name = training must not depend on inference
 type = forbidden
 source_modules =
-    myapp.modules
+    myapp.modules.training
 forbidden_modules =
-    myapp.modules.training.internal
-    myapp.modules.inference.internal
+    myapp.modules.inference
 allow_indirect_imports = False
 
-# Direction, inside a module that has grown layers.
-[importlinter:contract:training-layers]
-name = training: api -> domain, never the reverse
-type = layers
-layers =
-    myapp.modules.training.api
-    myapp.modules.training.domain
-
-# Keep infrastructure out of the domain. Third-party names are allowed here.
 [importlinter:contract:pure-domain]
-name = Domain does not touch infrastructure
+name = Training domain has no infrastructure dependency
 type = forbidden
 source_modules =
     myapp.modules.training.domain
@@ -56,51 +38,48 @@ forbidden_modules =
     requests
     sqlalchemy
     boto3
+allow_indirect_imports = False
 ```
 
-Contract types: `independence`, `forbidden`, `layers`, `modules`.
+Repeat protected contracts for the real owners. Keep type-only imports in boundary analysis. External package checks require `include_external_packages = True`; indirect imports are checked by default for forbidden contracts, so explicit `False` records policy rather than strengthening the default. Do not use a broad parent as both source and forbidden descendant: overlap semantics can make the intended restriction ineffective.
 
-`allow_indirect_imports = False` is the setting people miss. Without it, a
-module can launder a forbidden dependency through a third module and the
-contract still passes.
+Name internals consistently (`internal` or `_impl`). `__all__` documents the public surface but does not prevent importing internals or accessing private members.
 
-## Wire it up
+## Strict types and lint
 
-```makefile
-check: test types boundaries
+Keep an existing strict Pyright/mypy setup if it covers the contract. For a new policy, basedpyright adds diagnostics for `Any` and invalid casts. Merge into `pyproject.toml` and adapt paths to the repository:
 
-test:
-	python -m pytest
+```toml
+[tool.basedpyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+reportAny = "error"
+reportExplicitAny = "error"
+reportInvalidCast = "error"
+reportIgnoreCommentWithoutRule = "error"
+reportUnnecessaryTypeIgnoreComment = "error"
+reportMatchNotExhaustive = "error"
+reportUnusedCoroutine = "error"
 
-types:
-	pyright
-
-boundaries:
-	lint-imports
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "ASYNC", "RUF"]
 ```
 
-## Proving it works
+Treat this as a starting profile, not a claim that every rule fits every repository. Ordinary Pyright does not support basedpyright's extra diagnostics. Alternatively use mypy `strict = true`, and add `disallow_any_expr` or targeted Any checks only where useful; strict mode alone does not ban every Any. Use one primary checker, not two by default.
 
-```bash
-echo "from myapp.modules.inference.internal import cache" >> src/myapp/modules/training/api/train.py
-lint-imports        # must exit non-zero and name the contract
-git checkout src/myapp/modules/training/api/train.py
+At an untyped dependency, prefer stubs or a typed adapter with runtime checks. Do not disable unknown/Any diagnostics across the domain to accommodate one library. `cast` is a checker assertion, not runtime validation; `TypedDict` does not validate incoming JSON. Choose a validator at the external boundary and declare its owner.
+
+## Compose and prove
+
+Use the installed environment manager to run equivalent commands in the existing gate:
+
+```text
+basedpyright
+ruff check .
+lint-imports
+python -m pytest
 ```
 
-If it passed, `root_package` is wrong, the module paths don't match the real
-package layout, or the import is unreachable from the root package.
+Observe a type/None error and an unused coroutine diagnostic. Test that an outside import of training internals fails while training's own internal import and a permitted public API import pass. Also test a real prohibited third-party dependency. A missing tool or wrong package path is a setup failure, not zero violations. Use fixtures or restore only probe edits.
 
-## Naming internals
-
-Import Linter needs a path to forbid, so give it one. Either an `internal/`
-subpackage per module, or a leading-underscore package (`_impl`). Pick one
-convention repository-wide and state it in root `AGENTS.md` — a mix means half
-the internals are unprotected and nobody notices.
-
-## Also worth having
-
-- **pyright or mypy in strict mode on the public surface.** Types are the spec
-  for the boundary; a `dict[str, Any]` crossing a module edge is an unenforced
-  contract.
-- **`__all__` in each module's public file.** Cheap, and makes the surface
-  greppable.
+Sources: [Import Linter protected](https://import-linter.readthedocs.io/en/stable/contract_types/protected/), [forbidden](https://import-linter.readthedocs.io/en/stable/contract_types/forbidden/), [basedpyright](https://docs.basedpyright.com/latest/configuration/config-files/), [Ruff](https://docs.astral.sh/ruff/linter/).

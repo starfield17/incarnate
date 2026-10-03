@@ -8,10 +8,10 @@ None of that is a reasoning failure. The repository made the wrong change easy t
 
 Skip it, say nothing about it, and just do the work when:
 
-- The project is under roughly ten source files. Structure costs more than it saves.
-- The user asked for a specific feature or fix **and it fits the existing boundaries**. Ordinary implementation belongs to `steward`; boundary work is not a prerequisite for typing.
+- The project is under roughly ten source files and needs no ownership work. A requested check-policy setup can still run without adding directories.
+- The user asked for a specific feature or fix **and it fits the existing boundaries and check policy**. Ordinary implementation belongs to `steward`; boundary work is not a prerequisite for typing.
 - There is no repository yet and no code — the question is what to build. That is `producer`.
-- Boundaries already exist and a check already enforces them, and the complaint is about something else.
+- Boundaries and the applicable check policy already exist and are enforced, and the complaint is about something else.
 
 Run it when a change that should be local isn't, or when the change itself alters the structure that future work will inherit. Mature repositories re-enter Surveyor whenever architecture transitions; they do not graduate from it permanently.
 
@@ -22,11 +22,12 @@ A feature can be ordinary work and still contain a structural event. Run Surveyo
 - a module is created, deleted, split, or merged;
 - responsibility for a capability moves from one module to another;
 - an allowed dependency edge or dependency direction must change;
+- compiler/type-checker strictness, analyzer severity, checked scope, or exception policy is being established or changed;
 - a new `shared/`, `common/`, `utils/`, service registry, plugin layer, or cross-cutting abstraction is proposed because two modules need the same thing;
 - the same module appears repeatedly in `FRICTION.md`, especially for different constraints;
 - a supposedly local change requires reading or editing a neighbor's internals to be correct.
 
-Do **not** run Surveyor merely because a feature is new. A new behavior inside an existing owner is `steward`. The trigger is a change to ownership or dependency shape, not novelty.
+Do **not** run Surveyor merely because a feature is new. A new behavior inside an existing owner is `steward`. The trigger is a change to ownership, dependency shape, or check policy, not novelty.
 
 The normal lifecycle is therefore not `surveyor → steward` once. It is:
 
@@ -37,7 +38,7 @@ surveyor → steward → steward → surveyor → steward → ...
 
 `gadfly` can enter at any point in that line. It runs when the solution path — not the boundaries — is what is in question. It hands back a frame invariant. If that invariant is about where code may live ("every formula is emitted from `ir/`"), it is a boundary rule, and it gets enforced here like any other: in the dependency policy, by the one command, after watching it fail once.
 
-**Budget: one new level of structure and one new command.** If the plan involves moving most of the files, it is the wrong plan — read `retrofit.md`.
+**Budget: at most one new level of structure and one public check command.** Reuse the existing check entry point to compose necessary tools; do not create a separate workflow for every diagnostic. If the plan involves moving most of the files, it is the wrong plan — read `retrofit.md`.
 
 ## Consume settled intent and path
 
@@ -55,10 +56,10 @@ Every sentence you are tempted to write into a repository instruction file is a 
 | **Rule** | Must never happen, and something breaks when it does. "`training` must not import `inference` internals." | A check. Prose only as a comment on the check |
 | **Opinion** | True everywhere. "Prefer composition over inheritance." "Don't over-abstract." | Nowhere. Delete it |
 
-Two tests decide which one you're holding:
+Two tests help decide which one you're holding:
 
 - **Could this be false in a different repository?** If no, it's an opinion.
-- **If someone violates it, does a command fail?** If no, it's an opinion in the imperative mood.
+- **If someone violates it, does a command fail?** If no, do not present it as an enforced rule. A repository-specific risk requiring judgment belongs in the named review/handoff with its observable evidence, not as a claim of compiler enforcement.
 
 Deleting opinions is not tidiness. A capable model already holds them, so they carry no information — and they sit next to the facts, which the model *cannot* recover on its own, competing for the same attention. A repository manual that opens with three paragraphs of sound general advice has taught the agent that the file is skippable, and the agent is right.
 
@@ -123,22 +124,22 @@ L3 and L4 apply to *one module at a time*. A repository is usually L1 with one m
 
 ## The artifact
 
-Produce four things, and no more:
+Update these existing artifacts; create only what the task needs:
 
 1. **Root `AGENTS.md`** — the map. Facts only, one screen. Template in `templates/ROOT_AGENTS.md`.
 2. **Module `AGENTS.md`** — only for modules a newcomer would get wrong. Template in `templates/MODULE_AGENTS.md`.
 3. **One command** that fails on a boundary violation.
-4. **The dependency policy**, in whatever machine-readable form the language offers.
+4. **The dependency and check policy**, in machine-readable config. Put strictness, checked scope, and narrow exceptions there; [Check policy](check-policy.md) defines the handoff.
 
 Order both instruction files by **reread frequency**, not by narrative. Commands and hard rules at the top — they get read every session. Rationale and history at the bottom, or nowhere.
 
-**Definition of done:** write a forbidden import on purpose, run the command, watch it fail, then delete the import. A check that has never failed is not known to work — a misconfigured path glob silently passes everything, and that is the most common outcome of adding architecture tests.
+**Definition of done:** use a disposable fixture or save and restore only your probe edits; introduce a forbidden import, run the command, observe the named failure, then confirm an allowed import passes. For a check-policy change, also prove a representative type/async error is caught and ordinary valid code passes. Never use whole-file checkout to remove a probe from a file with user changes. A check that has never failed is not known to work — a misconfigured path glob silently passes everything, and that is the most common outcome of adding architecture tests.
 
 ## Enforcement
 
 Prose enforces nothing. Pick the cheapest mechanism that fails the build:
 
-1. **The language.** Go's `internal/`, Rust's crate graph and `pub(crate)`, package-private visibility. Free, zero config, cannot be bypassed or misconfigured.
+1. **The language.** Go's `internal/`, Rust's crate graph and `pub(crate)`, package-private visibility. Compiler-enforced under the configured build; manifest, visibility, and feature changes remain reviewable policy changes.
 2. **Build or lint config.** import-linter, dependency-cruiser, depguard.
 3. **A test that inspects the source.** When nothing above fits.
 4. Prose. Not an option.
@@ -149,21 +150,24 @@ Prefer 1 over 2 harder than feels natural. A large share of the boundaries peopl
 
 Working configurations, one file per language — read only the one you need:
 
-- `enforcement/python.md` — import-linter contracts
-- `enforcement/typescript.md` — dependency-cruiser, package exports
+- `enforcement/python.md` — import-linter, strict typing, Ruff
+- `enforcement/typescript.md` — dependency-cruiser, package exports, strict typing and typed lint
+- `enforcement/csharp.md` — assembly visibility, nullable analysis, build analyzers
 - `enforcement/go.md` — `internal/`, depguard
 - `enforcement/rust.md` — workspace crates
 - `enforcement/fallback.md` — a ~30-line import-walking test for anything else
 
 ## Existing repositories
 
-Do not rewrite. Read `retrofit.md`. The short version: declare the boundary you want, count the violations that exist today, and fail the build only when the count goes **up**. That converts a six-month migration into something that starts protecting you this afternoon, and it lets an agent do the cleanup incrementally without a flag day.
+Do not rewrite. Read `retrofit.md`. The short version: declare the boundary you want, record existing violations by stable identity, and fail on any **new violation**, even when an old one was fixed. That converts a six-month migration into something that starts protecting you this afternoon, and it lets an agent do the cleanup incrementally without a flag day.
 
 ## Self-check before you finish
 
 - Did I write anything that would be equally true in someone else's repository? Delete it.
-- Is there a rule stated in prose that no command checks? Either make it executable or drop it.
-- Did I make the check fail on purpose and watch it fail?
+- Is there a rule stated in prose that no command checks? Either make it executable or label a necessary repository-specific review limitation and its owner.
+- Did the check reject the intended violation and accept a valid case, without discarding existing edits?
+- Do checked paths include public surfaces and relevant tests, and do CI failures block completion?
+- Are diagnostic suppressions narrow, justified, and covered by an alternative observation?
 - Did I add structure without being able to name the event that required it?
 - Could a fresh agent correctly change one module after reading only root/module instructions, that module, and its direct dependencies' public contracts?
 - Did understanding the change require a neighbor's internals or prior conversation history? If yes, did I treat that as a boundary/fact failure instead of simply loading more context?

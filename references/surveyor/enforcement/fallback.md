@@ -3,8 +3,7 @@
 Use this when no tool fits the language, when the repository is polyglot, or
 when adding a dependency for this is more friction than it's worth. Text
 scanning is crude — it will miss dynamic imports and it doesn't understand
-transitive dependencies — but a crude check that fails the build beats a precise
-rule that lives in a README.
+transitive dependencies — so treat this as an interim detector only for the forms demonstrated by probes. It cannot be the sole gate when the required boundary depends on unsupported aliases, relative imports, or syntax.
 
 Put the policy in data, not in the script. The policy is the thing people edit.
 
@@ -87,6 +86,8 @@ is to add `inference` to `may_depend_on` inside the same commit as the feature,
 and the policy quietly becomes whatever the code already does.
 
 ## Proving it works
+
+Validate policy roots/modules and fail on missing config, unreadable input, or no discovered owned files. The minimal sketch above does not implement these setup checks; add them before using it as a production gate. Test the actual import forms in this repository, including alias/relative paths.
 
 Add a forbidden import, run it, confirm the exit code is non-zero and the
 message names the right pair, then remove it. Also add an *allowed* import and

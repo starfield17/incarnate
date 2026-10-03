@@ -22,7 +22,7 @@ Ordered roughly by how often it happens and how well it hides.
 
 **Moving the gate.** `continue-on-error: true` in CI, `--maxfail`, a `deselect` or `testpaths` narrowed in config, `|| true` appended to a make target, a timeout raised until a hanging test passes, retries added to a flaky test instead of a diagnosis.
 
-The last category deserves its own rule: **any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement.
+The last category deserves its own rule: **any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement. The same applies to compiler/type-checker strictness, analyzer severity, excluded paths, dependency policies, and diagnostic baselines. Route a deliberate policy change to Surveyor, preserve the agreed behavior, and review its diff separately. Existing authorization still applies; a type error alone does not trigger Surveyor.
 
 ## Two cases the four rules don't cover on their own
 

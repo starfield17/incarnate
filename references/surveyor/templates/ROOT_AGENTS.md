@@ -8,12 +8,13 @@
 <install>
 <test>
 <typecheck / lint>
-<boundary check>          # the one that fails on a forbidden import
+<boundary check>          # fails on a forbidden import
+<aggregate check>         # the same blocking entry point used in CI
 ```
 
 ## Hard rules
 
-Everything here is enforced by the boundary check. If you think one is wrong,
+Name the command enforcing each rule; boundary, type, and diagnostic policies may use different tools in the same aggregate check. If you think one is wrong,
 say so — do not work around it.
 
 - Cross-module imports go through a module's public surface. Never its internals.
@@ -30,6 +31,12 @@ say so — do not work around it.
 
 Read the nearest `AGENTS.md` before a non-trivial change. Not every module has
 one; absence means the module is small enough to read directly.
+
+## Check policy
+
+- <checked source/tests and config locations; versions are pinned in ...>
+- <narrow existing exception and its alternative check, only if present>
+- <measurement files whose changes need separate review under Steward>
 
 ## Where things are that are not obvious from the map
 

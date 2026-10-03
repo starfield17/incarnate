@@ -6,6 +6,7 @@
 
 ```text
 <test command scoped to this module>
+<applicable type/lint/boundary command>
 ```
 
 ## Public surface
@@ -33,6 +34,12 @@ Things that must stay true, that reading the code will not tell you:
 
 - <e.g. "IDs are assigned by the store, never by a caller">
 - <e.g. "every write goes through `apply()`; direct field mutation breaks replay">
+
+## Boundary data and failures
+
+- <external input, validator/schema location, and validation owner>
+- <failure/result/state contract; omit what the public types already explain>
+- <necessary diagnostic exception and alternative check, only if present>
 
 ## Extension points
 

@@ -72,36 +72,15 @@ Running it now will report a pile of violations. That number is the point.
 
 ## 3. Ratchet
 
-Record today's violation count as a baseline. Fail the build only when the count
-goes **up**.
+Record today's diagnostics as a baseline keyed by rule and offending dependency or source identity. Fail on any new identity, even if another violation disappeared in the same change. A global count, or even a per-rule count, can hide a newly introduced violation behind an unrelated fix.
 
-```makefile
-boundaries:
-	@lint-imports --verbose > /tmp/b.txt 2>&1 || true
-	@current=$$(grep -c BROKEN /tmp/b.txt); \
-	baseline=$$(cat tools/boundaries.baseline); \
-	if [ $$current -gt $$baseline ]; then \
-	  echo "boundary violations rose: $$baseline -> $$current"; \
-	  cat /tmp/b.txt; exit 1; \
-	elif [ $$current -lt $$baseline ]; then \
-	  echo "violations fell to $$current; lower the baseline in the same commit"; \
-	  exit 1; \
-	fi
-```
+Use the tool's supported baseline/report format where available. A wrapper must distinguish ordinary diagnostic failures from tool crashes, invalid configuration, missing packages, and incomplete reports; those operational failures always fail the gate. Do not use `|| true` plus a grep count: an empty or changed report can look clean.
 
-Failing on a *decrease* is deliberate. It forces the baseline down as cleanup
-happens, so the ratchet can never slip backwards. Without it the number drifts
-upward again over a few months and nobody notices.
+Remove resolved identities in the same cleanup change. Baseline additions are policy changes with a specific reason and separate review; never regenerate a baseline wholesale to make a feature pass. If stable diagnostic identity is unavailable, use narrowly listed existing exceptions or strict checked scopes with an explicit migration boundary rather than claiming a count proves no regression.
 
-Three properties make this the right move:
+Apply the same ratchet to type/lint debt and suppressions. Start strict on new public contracts and migrated owned code; use typed adapters/stubs for untyped dependencies. Keep unchecked legacy scope visible, and prevent new owned code from being silently placed there.
 
-- It starts protecting the repository the same afternoon.
-- No flag day, no long-lived branch, no half-migrated state.
-- An agent can be handed "lower the baseline by one" as a self-contained task
-  with an unambiguous success condition.
-
-Prefer a per-contract baseline over a single global count. One number lets a new
-violation in module A hide behind a fix in module B.
+Prove the ratchet rejects a new violation while an old one is fixed, rejects a tool/config failure, and accepts the unchanged baseline. This makes cleanup incremental without weakening the gate.
 
 ## 4. Move one boundary at a time
 

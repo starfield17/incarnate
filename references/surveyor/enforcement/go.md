@@ -78,17 +78,8 @@ check:
 
 ## Proving it works
 
-```bash
-# the internal/ rule
-echo 'import _ "myapp/modules/training/internal/cache"' >> modules/inference/inference.go
-go build ./...        # must fail: use of internal package not allowed
-git checkout modules/inference/inference.go
+Use a disposable fixture or preserve original contents before adding a syntactically valid probe import. Confirm cross-module internal access fails to compile, a forbidden public dependency fails depguard, and same-module internal/allowed public imports pass. Restore only probe edits, preserving user changes. Invalid Go syntax is not evidence that the intended boundary was checked.
 
-# the depguard rule
-echo 'import _ "myapp/modules/inference"' >> modules/training/training.go
-golangci-lint run     # must fail with your desc string
-git checkout modules/training/training.go
-```
+## Check coverage and bypasses
 
-Test both. The first will work; the second is the one that gets silently
-misconfigured.
+Pin the Go/linter toolchain and validate configuration for its installed version. Check the actual build tags and deployment targets. Review new `nolint`, build exclusions, `unsafe`, ignored errors, and dependency changes. Add race testing for supported concurrency-sensitive paths when relevant; neither compilation nor vet proves general race freedom. Keep this in the existing check workflow.

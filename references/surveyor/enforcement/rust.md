@@ -82,13 +82,10 @@ check:
 
 ## Proving it works
 
-```bash
-echo 'use inference::Engine;' >> crates/training/src/lib.rs
-cargo build --workspace     # must fail: unresolved import
-git checkout crates/training/src/lib.rs
-```
+Use a disposable fixture or preserve original contents before a probe. Confirm a forbidden cross-crate dependency/private access fails, then an allowed public import passes. Restore only probe edits; never checkout the whole file over existing work. Inspect manifests and re-exports if the forbidden import resolves.
 
-If this *succeeds*, `inference` is reachable — usually because it was added to
-`[dependencies]` at some point and nobody removed it, or because a shared crate
-re-exports it. The second case is worth hunting down: a crate that re-exports
-its own dependencies erases every boundary downstream of it.
+## Check coverage and bypasses
+
+Pin the Rust toolchain and use the deployment-relevant targets/features for build, Clippy, and tests. `--workspace` alone does not test every target/feature; add coverage only for combinations the project supports (not blindly `--all-features` for mutually exclusive features). Use `cargo clippy --workspace --all-targets -- -D warnings` when all supported targets should be checked.
+
+Review new `allow` attributes, `unsafe`, feature exclusions, public visibility, and manifest changes. Scoped `deny(unsafe_code)` or `forbid(unsafe_code)` can enforce an actual owned-code policy where appropriate; external dependencies and FFI need explicit coverage limits. Compilation proves neither business correctness nor that every supported feature was built.
