@@ -1,5 +1,20 @@
 # Surveyor
 
+## Contents
+
+- [Step 0 — Decide whether to run at all](#step-0--decide-whether-to-run-at-all)
+- [Architecture-transition triggers](#architecture-transition-triggers)
+- [Consume settled intent and path](#consume-settled-intent-and-path)
+- [The one rule that governs everything else](#the-one-rule-that-governs-everything-else)
+- [Where boundaries go](#where-boundaries-go)
+- [Make the local path discoverable](#make-the-local-path-discoverable)
+- [Concept boundaries](#concept-boundaries)
+- [How much structure](#how-much-structure)
+- [The artifact](#the-artifact)
+- [Enforcement](#enforcement)
+- [Existing repositories](#existing-repositories)
+- [Self-check before you finish](#self-check-before-you-finish)
+
 The failure this prevents: an agent is asked to add one field to the export format. It reads forty files, edits nine, breaks two tests in a module it never opened, and adds a date helper to `utils/` that duplicates one already sitting in `common/`.
 
 None of that is a reasoning failure. The repository made the wrong change easy to make and the right one hard to find. Surveyor changes the repository, not the agent.
@@ -25,7 +40,7 @@ A feature can be ordinary work and still contain a structural event. Run Surveyo
 - compiler/type-checker strictness, analyzer severity, checked scope, or exception policy is being established or changed;
 - a new `shared/`, `common/`, `utils/`, service registry, plugin layer, or cross-cutting abstraction is proposed because two modules need the same thing;
 - the same module appears repeatedly in `FRICTION.md`, especially for different constraints;
-- a supposedly local change requires reading or editing a neighbor's internals to be correct.
+- an ordinary change requires coupling to a neighbor's internals, or repeated undocumented internal knowledge; reading those internals to diagnose a specific failure alone is not a trigger.
 
 Do **not** run Surveyor merely because a feature is new. A new behavior inside an existing owner is `steward`. The trigger is a change to ownership, dependency shape, or check policy, not novelty.
 
@@ -73,9 +88,9 @@ Cut where change stops propagating. Two tests for a proposed boundary:
 
 > **The three changes test.** Name three changes plausibly coming in the next few months. If two or more cross the boundary, it is in the wrong place.
 
-> **The fresh-context test.** Can a fresh agent make a normal change inside this boundary after reading only: (1) root `AGENTS.md`, (2) the nearest module `AGENTS.md`, (3) this module, and (4) the public surfaces of its direct dependencies? If correctness requires conversation history or a neighbor's internals, the boundary is leaking, misplaced, or missing a fact.
+> **The fresh-context test.** Can a fresh agent locate and verify a representative local change using applicable instructions, the task entry/implementation/tests, and the dependency contracts it actually uses? Do not require reading the entire module. If ordinary modification repeatedly needs undocumented neighbor internals or conversation history, fix the boundary or missing fact. Cross-module diagnosis may still inspect implementations.
 
-With git history the first test is measurable instead of guessed — files that change in the same commits belong on the same side. `retrofit.md` has a script.
+Use git co-change history as evidence for the first test, not proof of ownership: broad commits and coordinated contract migrations also co-change. `retrofit.md` has a script. For the second test, try one representative local task and identify unnecessary reads and their causes; do not add a token quota or mandatory reading log.
 
 A boundary is not a folder name. It consists of:
 
@@ -86,6 +101,12 @@ A boundary is not a folder name. It consists of:
 - a declared list of what it may depend on.
 
 Only the last two make it real. The first three are naming conventions until something enforces them.
+
+## Make the local path discoverable
+
+Map capability owners to concrete entry/contract paths and verification commands. Keep same-change implementation and tests easy to locate within an owner; a capability module can contain several task-sized slices without creating a directory for each tiny feature. Do not impose a new directory layout on a repository whose navigation already works.
+
+Use [Context navigation](../context-navigation.md) for the reading protocol and worked examples. Use [Directed graph map](graph-map.md) when adding a module-level dependency overview or task queries. Root instructions carry navigation facts and actual query entry points; generated symbols/edges stay in tools. Start with imports/references, distinguish allowed from observed edges, and expose unresolved or stale results. A whole-repository diagram or custom indexer is not a required artifact.
 
 ## Concept boundaries
 
@@ -126,7 +147,7 @@ L3 and L4 apply to *one module at a time*. A repository is usually L1 with one m
 
 Update these existing artifacts; create only what the task needs:
 
-1. **Root `AGENTS.md`** — the map. Facts only, one screen. Template in `templates/ROOT_AGENTS.md`.
+1. **Root `AGENTS.md`** — the owner/entry map and actual commands. Facts only, one screen. Template in `templates/ROOT_AGENTS.md`.
 2. **Module `AGENTS.md`** — only for modules a newcomer would get wrong. Template in `templates/MODULE_AGENTS.md`.
 3. **One command** that fails on a boundary violation.
 4. **The dependency and check policy**, in machine-readable config. Put strictness, checked scope, and narrow exceptions there; [Check policy](check-policy.md) defines the handoff.
@@ -169,7 +190,8 @@ Do not rewrite. Read `retrofit.md`. The short version: declare the boundary you 
 - Do checked paths include public surfaces and relevant tests, and do CI failures block completion?
 - Are diagnostic suppressions narrow, justified, and covered by an alternative observation?
 - Did I add structure without being able to name the event that required it?
-- Could a fresh agent correctly change one module after reading only root/module instructions, that module, and its direct dependencies' public contracts?
-- Did understanding the change require a neighbor's internals or prior conversation history? If yes, did I treat that as a boundary/fact failure instead of simply loading more context?
+- Could a fresh agent locate a task entry, necessary contract/implementation/tests, and verification without preloading the whole module?
+- Did ordinary changes repeatedly depend on undocumented neighbor internals or prior conversation history? Fix the boundary/fact; do not mistake a one-off diagnostic read for this failure.
+- If graph navigation exists, are edge directions, evidence, freshness, truncation, and unresolved relationships visible, with allowed and observed edges separate?
 - Does every directory have an owner and a reason to change, or did a `shared/` appear because two things looked alike?
 - Is root `AGENTS.md` longer than one screen?

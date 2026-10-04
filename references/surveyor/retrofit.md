@@ -10,8 +10,10 @@ either. Everything below is built to avoid it.
 
 ## 1. Find the seams from history
 
-Files that change in the same commits belong on the same side of a boundary.
-This turns the three-changes test from a guess into a measurement.
+Files that repeatedly change together are candidates for the same boundary.
+Check the commits: sweeping edits, shared test fixtures, and contract migrations
+can create co-change without shared ownership. This supplies evidence for the
+three-changes test rather than automatically deciding the boundary.
 
 `tools/cochange.py`:
 

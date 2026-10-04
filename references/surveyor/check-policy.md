@@ -12,9 +12,15 @@ Read when establishing or changing static checks or module contracts. Surveyor o
 
 Prefer diagnostics about types, nullability, unchecked access, async misuse, exhaustiveness, and real resource handling over blanket style enforcement. Do not enable every rule just to maximize a strictness score. Existing debt uses the retrofit procedure; strict code must not become excluded code.
 
+## Keep diagnostics useful in context
+
+Run the full required gate even when reading only a local slice. Prefer concise success summaries and failure diagnostics naming rule, path/symbol, actual mismatch, and a reproduction command. Keep full logs available on demand; a shortened display must preserve exit status, operational failures, and visibility of omitted diagnostics. Navigation scope never silently narrows CI/check scope.
+
 ## Make the contract express the invariant
 
 Public surfaces declare inputs, outputs, failure semantics, state transitions, and responsibility for validating external data. Use distinct state/result variants when optional fields otherwise allow invalid combinations. Distinguish IDs or units when confusing them has a concrete cost. Keep language-specific types and schemas as the source of truth; avoid duplicating them in prose.
+
+Do not force an agent to inspect implementation for important caller semantics. For example, `save(record): Promise<void>` does not state whether duplicate IDs replace or reject, whether completion means durable persistence, or whether failure can leave partial state. Specify only the semantics this project promises, near the contract, and verify them behaviorally through Steward. Do not duplicate exported names/types in instruction files.
 
 At JSON, network, file, or plugin boundaries, validate untrusted values at runtime before treating them as domain values. A TypeScript assertion, Python cast, or C# null-forgiving operator is not validation. Type annotations and schemas cannot prove prices, authorization, retry/idempotency behavior, or other business semantics: hand those observations to Steward's behavior verification.
 

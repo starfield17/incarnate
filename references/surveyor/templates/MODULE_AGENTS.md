@@ -5,47 +5,43 @@
 ## Verify
 
 ```text
-<test command scoped to this module>
-<applicable type/lint/boundary command>
+<focused test command>
+<required aggregate check or module check plus final aggregate check>
 ```
 
-## Public surface
+## Entry and public contract
 
-Everything importable from outside this module:
+- Entry: <task entry path or symbol a newcomer would not find>
+- Public contract: <export/type/schema path; use code for names and signatures>
+- Relevant tests: <non-obvious path, otherwise omit>
 
-```text
-<file/package that defines the exports, and the names>
-```
+State the actual visibility/import enforcement. Public exports are defined by
+code, not by a second manually maintained list of names.
 
-Anything not listed is internal and may change without notice. Callers that
-reach past this surface are a bug in the caller.
+## Dependencies
 
-## May depend on
+- Allowed: <module/package; link actual policy config>
+- Forbidden: <repository-specific edge and enforcing check, if non-obvious>
 
-- <module or package>
+## Behavior not evident from types
 
-## Must not depend on
-
-- <module or package> — <why; usually: it depends on us, and cycles are forbidden>
-
-## Invariants
-
-Things that must stay true, that reading the code will not tell you:
-
-- <e.g. "IDs are assigned by the store, never by a caller">
-- <e.g. "every write goes through `apply()`; direct field mutation breaks replay">
-
-## Boundary data and failures
-
-- <external input, validator/schema location, and validation owner>
-- <failure/result/state contract; omit what the public types already explain>
+- <caller-visible invariant or failure/state semantics, with source/test path>
+- <external input validator/schema and validation owner>
 - <necessary diagnostic exception and alternative check, only if present>
 
-## Extension points
+## Extension points, only if present
 
-- <port/plugin contract, where implementations live, what a new one must satisfy>
+- <port/plugin contract, implementation/registration location, verification>
+- <dynamic/config-driven relationships absent from static navigation>
 
 ---
 
-Only create this file when a competent newcomer would get the module wrong
-without it. A module whose code answers these questions does not need it.
+Create this file only when a competent newcomer would otherwise get the module
+wrong. Omit irrelevant sections and duplicate explanations already in contracts.
+
+Example behavior fact:
+
+`save` rejects duplicate IDs; a successful result means the write is committed.
+See `store.ts:save` and `store.test.ts:duplicate-id/commit`. Use the semantics
+actually guaranteed here; do not copy this promise without implementation and
+behavioral evidence.

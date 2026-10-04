@@ -6,45 +6,43 @@
 
 ```text
 <install>
-<test>
-<typecheck / lint>
-<boundary check>          # fails on a forbidden import
-<aggregate check>         # the same blocking entry point used in CI
+<focused test command, with how to choose the target>
+<aggregate check>         # exact blocking entry point used in CI
 ```
 
-## Hard rules
+## Enforced policy
 
-Name the command enforcing each rule; boundary, type, and diagnostic policies may use different tools in the same aggregate check. If you think one is wrong,
-say so — do not work around it.
+- <repo-specific boundary rule> — <actual checker/config path>
+- <checked source/tests; strictness and exception config paths>
+- <measurement files whose changes require separate review under Steward>
 
-- Cross-module imports go through a module's public surface. Never its internals.
-- No cycles between modules.
-- <repo-specific rule> — enforced by <check name>
+List actual enforced policy; do not paste generic design advice. Explain a
+necessary judgment-only limitation as such, with its observation/review owner.
 
 ## Map
 
-| Directory | Owns | Depends on |
-|---|---|---|
-| `modules/<a>` | <capability> | `core` |
-| `modules/<b>` | <capability> | `core`, `modules/<a>` (public only) |
-| `core` | <the small set of genuinely shared, stable concepts> | — |
+| Directory | Owns | Entry / contract | Depends on |
+|---|---|---|---|
+| `modules/<a>` | <capability> | <entry path; contract path> | <permitted dependency> |
+| `modules/<b>` | <capability> | <entry path; contract path> | <permitted dependency> |
 
-Read the nearest `AGENTS.md` before a non-trivial change. Not every module has
-one; absence means the module is small enough to read directly.
+Read applicable module instructions. Omit module files when ordinary code and
+this map already answer the necessary questions. Do not list every source file.
 
-## Check policy
+## Navigation facts, only if needed
 
-- <checked source/tests and config locations; versions are pinned in ...>
-- <narrow existing exception and its alternative check, only if present>
-- <measurement files whose changes need separate review under Steward>
-
-## Where things are that are not obvious from the map
-
-- <the one directory whose name misleads>
-- <generated code, and what regenerates it>
-- <the seam a newcomer always gets wrong>
+- <non-obvious test location or generated source and regeneration command>
+- <existing definition/reference/graph query entry and freshness limitations>
+- <allowed-edge config location; observed graph is navigation evidence>
+- <narrow existing exception and its alternative check>
 
 ---
 
-Keep this file to one screen. Anything that would be equally true in another
-repository does not belong here.
+Keep the filled file to one screen. Replace placeholders with actual facts;
+omit irrelevant sections. Do not add a graph tool solely to fill a field.
+
+Example map row (adapt paths; not a required layout):
+
+| Directory | Owns | Entry / contract | Depends on |
+|---|---|---|---|
+| `src/export` | CSV/JSON serialization | `index.ts` / `schema.ts` | `records` public API |

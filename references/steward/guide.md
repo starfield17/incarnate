@@ -1,5 +1,20 @@
 # Steward
 
+## Contents
+
+- [Step 0 — Decide whether to run at all](#step-0--decide-whether-to-run-at-all)
+- [Routing: default here, escalate structure](#routing-default-here-escalate-structure)
+- [The one rule that governs everything else](#the-one-rule-that-governs-everything-else)
+- [The task loop](#the-task-loop)
+- [Change tiers](#change-tiers)
+- [The three ratchets](#the-three-ratchets)
+- [Verification integrity](#verification-integrity)
+- [Friction](#friction)
+- [Entropy](#entropy)
+- [Definition of done for a steady-state task](#definition-of-done-for-a-steady-state-task)
+- [Taste degradation check](#taste-degradation-check)
+- [Self-check before you finish](#self-check-before-you-finish)
+
 The failure this prevents: an agent is asked to fix a date-parsing bug. It fixes the bug, and one unrelated test starts failing. It adds `@pytest.mark.skip(reason="flaky")` to that test, writes a second `parse_date` next to the first because the existing one had a caller it didn't want to disturb, and widens a module's public surface by one function so it can reach a value it needed. CI is green. The diff looks small. Nobody objects.
 
 Do that two hundred times and the repository has a test suite that proves nothing, four date parsers, and no boundaries left. Each individual step was locally reasonable — that's what makes this the steady-state failure rather than a bad-agent failure.
@@ -32,7 +47,7 @@ Do not choose between Steward and Surveyor based on repository age. Choose based
 | New/deleted/split/merged module | `surveyor` first, then `steward` |
 | Capability ownership moves between modules | `surveyor` first, then `steward` |
 | Dependency policy/direction must change | `surveyor` first, then `steward` |
-| A local change needs a neighbor's internals | `surveyor` question before more context is loaded |
+| An ordinary change needs internal coupling or repeated undocumented neighbor knowledge | `surveyor` for the boundary/fact; diagnostic reads alone stay here |
 | Repeated friction in the same module | `surveyor` triage |
 | The approach itself is in question — stuck twice for different reasons, or a repeated constraint where neither rule nor code can be defended | `gadfly`, then back here |
 
@@ -59,7 +74,7 @@ The corollary applies to this skill too: a rule here that nothing can check is a
 
 Every unit of steady-state work has the same shape.
 
-1. **Read down, not across.** Root `AGENTS.md`, then the nearest module `AGENTS.md`, then the module and direct dependencies' public surfaces. Stop there. If correctness requires a neighbor's internals, do not solve that by reading sideways; treat it as an architecture-transition signal for `surveyor`.
+1. **Locate, then read on demand.** Read applicable instructions, locate the owner/entry, then relevant contracts, implementation, and tests. Expand along references, data/control sources, or registrations for a concrete unresolved question; stop when the change and verification route are understood. Do not preload the whole module. [Context navigation](../context-navigation.md) supplies the protocol and examples. Cross-module diagnosis is permitted; internal coupling or repeated undocumented neighbor knowledge routes to Surveyor. Graphs guide lookup, not prove complete impact coverage.
 2. **Classify.** Run the tier check before writing code (`tiers.md`). The tier is a property of the diff, not of how big the change feels.
 3. **Do the work in that tier only.** If the work turns out to need a higher tier, stop and re-enter at that tier. Do not finish the change and mention it afterwards.
 4. **Verify.** The existing gates, plus the integrity check (`verification.md`). Green is necessary and not sufficient — done is defined by the scenario, not the exit code. Observable behavior is verified from outside the changed implementation when practical.
@@ -143,7 +158,7 @@ A good change should improve capability without degrading the project's mental m
 - Did I add code that duplicates something already in the repository because touching the original felt risky?
 - Did I discover a contract change halfway through and keep going instead of stopping?
 - Did I discover a structural change and continue under Steward instead of re-entering Surveyor?
-- Did I need a neighbor's internals and treat that as 'more context' rather than an architecture signal?
+- Did I expand for an actual unresolved question, and distinguish necessary diagnosis from internal coupling or repeated missing contract facts?
 - Did I widen a module's public surface to reach one value? (That is tier 3, no matter how small the addition looks.)
 - Am I reporting "done" for something I have not observed working?
 - Did I run into a rule that was wrong and fail to write it down?
