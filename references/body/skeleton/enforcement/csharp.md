@@ -40,6 +40,6 @@ Review new null-forgiving `!`, `dynamic`, `#nullable disable`, pragmas, `NoWarn`
 
 Prove that a possible-null dereference fails the build, an intended selected analyzer warning blocks it, and valid checked code passes. For a cross-assembly policy, show that outside access to an internal type fails while a public API call succeeds. Probe a forbidden dependency direction separately if an architecture tool enforces it. Save/restore only probe edits; do not discard user changes.
 
-The compiler/analyzers do not establish Rust-style ownership or general race freedom. Behavior, failure handling, authorization and idempotency remain Steward's verification work.
+The compiler/analyzers do not establish Rust-style ownership or general race freedom. Behavior, failure handling, authorization and idempotency remain Metabolism's verification work.
 
 Sources: [nullable references](https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references), [code analysis](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview), [warnings](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/errors-warnings).

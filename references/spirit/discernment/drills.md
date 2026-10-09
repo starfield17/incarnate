@@ -1,8 +1,8 @@
 # Drills
 
-Read this when you are at step 3 or step 4 of the gadfly loop. Each move is a way to break one load-bearing assumption of the default in a direction that actually moves the difficulty. You will rarely need more than two moves; pick the ones whose question has an uncomfortable answer.
+Read this when you are at step 3 or step 4 of the Discernment loop. Each move is a way to break one load-bearing assumption of the default in a direction that actually moves the difficulty. You will rarely need more than two moves; pick the ones whose question has an uncomfortable answer.
 
-Contents: the five moves · the breakpoint drill · how gadfly itself goes wrong · worked case.
+Contents: the five moves · the breakpoint drill · how Discernment itself goes wrong · worked case.
 
 ## The five moves
 
@@ -14,7 +14,7 @@ A more general problem is sometimes the easier one, because the general version 
 
 **Smell that calls for it:** the plan repeats a near-identical piece dozens of times.
 
-**How it goes wrong:** lifting for *future* instances. That is the speculative abstraction `producer` and `surveyor` exist to forbid. The line between the two is concrete: lift when **this instance already contains the repetition**, not when a second instance might appear someday. A generator for forty thousand formulas is justified today. A plugin system for a second export format that nobody has asked for is not.
+**How it goes wrong:** lifting for *future* instances. That is the speculative abstraction Will and Skeleton exist to forbid. The line between the two is concrete: lift when **this instance already contains the repetition**, not when a second instance might appear someday. A generator for forty thousand formulas is justified today. A plugin system for a second export format that nobody has asked for is not.
 
 ### 2 · Change the representation
 
@@ -30,7 +30,7 @@ A spreadsheet can be seen as a calculator, or as a static dataflow circuit. Git 
 
 "Caught by looking at the final QR code" is large, late, and opaque. "Caught when one operator's translation disagrees with its interpreter" is small, early, and precise. Architecture is largely the decision about where errors can occur and where they are caught. This move makes that decision explicit.
 
-**How it goes wrong:** moving the check somewhere that is easier to satisfy but no longer measures the goal. That is steward's rule — the measurement is easier to edit than the result — applied at the design stage.
+**How it goes wrong:** moving the check somewhere that is easier to satisfy but no longer measures the goal. That is Metabolism's rule — the measurement is easier to edit than the result — applied at the design stage.
 
 ### 4 · Freeze what varies
 
@@ -59,7 +59,7 @@ Use this for every analogy, and for the user's hunch in particular.
 
 If step 4 produces nothing, the breakpoint is just a caveat, and the analogy is either fully sound or irrelevant. Both are worth one line.
 
-## How gadfly itself goes wrong
+## How Discernment itself goes wrong
 
 These are its own failure modes, most of them failures of an agent's defaults.
 
@@ -96,8 +96,8 @@ Breakpoints: "like the JVM" breaks at "no loops, no state"
              Rival 2 breaks at "frame capacity is fixed" → forces padding of the last frame,
              which needs its own test
 Decision:    C — Rivals 1 and 2 relocate different difficulties, so they compose
-Invariant:   every formula is emitted by ir/ — check: no "=" string literal outside ir/
-             every IR op has an interpreter — check: test enumerating ops
+F1           every formula is emitted by ir/ — check: no "=" string literal outside ir/
+F2           every IR op has an interpreter — check: test enumerating ops
 Oracle:      reference encoder + IR interpreter + a real engine, agreeing;
              string ops use Excel semantics (UTF-16 code units), not Python's;
              every frame driven by a manual frame override, decoded by a real QR decoder

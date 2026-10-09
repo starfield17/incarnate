@@ -1,4 +1,4 @@
-# Surveyor
+# Skeleton
 
 ## Contents
 
@@ -17,22 +17,22 @@
 
 The failure this prevents: an agent is asked to add one field to the export format. It reads forty files, edits nine, breaks two tests in a module it never opened, and adds a date helper to `utils/` that duplicates one already sitting in `common/`.
 
-None of that is a reasoning failure. The repository made the wrong change easy to make and the right one hard to find. Surveyor changes the repository, not the agent.
+None of that is a reasoning failure. The repository made the wrong change easy to make and the right one hard to find. Skeleton changes the repository, not the agent.
 
 ## Step 0 — Decide whether to run at all
 
 Skip it, say nothing about it, and just do the work when:
 
 - The project is under roughly ten source files and needs no ownership work. A requested check-policy setup can still run without adding directories.
-- The user asked for a specific feature or fix **and it fits the existing boundaries and check policy**. Ordinary implementation belongs to `steward`; boundary work is not a prerequisite for typing.
-- There is no repository yet and no code — the question is what to build. That is `producer`.
+- The user asked for a specific feature or fix **and it fits the existing boundaries and check policy**. Ordinary implementation belongs to Metabolism; boundary work is not a prerequisite for typing.
+- There is no repository yet and no code — the question is what to build. That is Will.
 - Boundaries and the applicable check policy already exist and are enforced, and the complaint is about something else.
 
-Run it when a change that should be local isn't, or when the change itself alters the structure that future work will inherit. Mature repositories re-enter Surveyor whenever architecture transitions; they do not graduate from it permanently.
+Run it when a change that should be local isn't, or when the change itself alters the structure that future work will inherit. Mature repositories re-enter Skeleton whenever architecture transitions; they do not graduate from it permanently.
 
 ## Architecture-transition triggers
 
-A feature can be ordinary work and still contain a structural event. Run Surveyor **before implementing the structural part** when any of these is true:
+A feature can be ordinary work and still contain a structural event. Run Skeleton **before implementing the structural part** when any of these is true:
 
 - a module is created, deleted, split, or merged;
 - responsibility for a capability moves from one module to another;
@@ -42,24 +42,24 @@ A feature can be ordinary work and still contain a structural event. Run Surveyo
 - the same module appears repeatedly in `FRICTION.md`, especially for different constraints;
 - an ordinary change requires coupling to a neighbor's internals, or repeated undocumented internal knowledge; reading those internals to diagnose a specific failure alone is not a trigger.
 
-Do **not** run Surveyor merely because a feature is new. A new behavior inside an existing owner is `steward`. The trigger is a change to ownership, dependency shape, or check policy, not novelty.
+Do **not** run Skeleton merely because a feature is new. A new behavior inside an existing owner is Metabolism; a new lifecycle, data model or interface shape inside an existing owner is Organ. The trigger is a change to ownership, dependency shape, or check policy, not novelty.
 
-The normal lifecycle is therefore not `surveyor → steward` once. It is:
+The normal lifecycle is therefore not `Skeleton → Metabolism` once. It is:
 
 ```text
-surveyor → steward → steward → surveyor → steward → ...
+Skeleton → Metabolism → Metabolism → Skeleton → Metabolism → ...
              local work       architecture transition
 ```
 
-`gadfly` can enter at any point in that line. It runs when the solution path — not the boundaries — is what is in question. It hands back a frame invariant. If that invariant is about where code may live ("every formula is emitted from `ir/`"), it is a boundary rule, and it gets enforced here like any other: in the dependency policy, by the one command, after watching it fail once.
+Discernment can enter at any point in that line. It runs when the solution path — not the boundaries — is what is in question. It hands back a frame invariant. If that invariant is about where code may live ("every formula is emitted from `ir/`"), it is a boundary rule, and it gets enforced here like any other: in the dependency policy, by the one command, after watching it fail once. The check config carries the invariant's ID (`# F1`) so that it can be traced back and retired with it.
 
 **Budget: at most one new level of structure and one public check command.** Reuse the existing check entry point to compose necessary tools; do not create a separate workflow for every diagnostic. If the plan involves moving most of the files, it is the wrong plan — read `retrofit.md`.
 
 ## Consume settled intent and path
 
-Use the existing completion scenario, non-goals, decision reasons, and any Frame invariant as inputs. Make cheap, reversible structural details within those constraints yourself; do not repeat Producer's intent discussion.
+Use the existing completion scenario, non-goals, decision reasons, and any Frame invariant as inputs. Make cheap, reversible structural details within those constraints yourself; do not repeat Will's intent discussion.
 
-When a new boundary choice exposes a consequential trade-off, use [Design Dialogue](../design-dialogue.md) narrowly: propose the boundary and its cost for comment. Return to Producer for a newly exposed goal/scope decision or to Gadfly when evidence calls the solution path into question. Carry the concrete blocker and preserve unrelated decisions. Once resolved, return here for the executable boundary work.
+When a new boundary choice exposes a consequential trade-off, use [Design Dialogue](../../design-dialogue.md) narrowly: propose the boundary and its cost for comment. Return to Will for a newly exposed goal/scope decision or to Discernment when evidence calls the solution path into question. Carry the concrete blocker and preserve unrelated decisions. Once resolved, return here for the executable boundary work.
 
 ## The one rule that governs everything else
 
@@ -106,26 +106,13 @@ Only the last two make it real. The first three are naming conventions until som
 
 Map capability owners to concrete entry/contract paths and verification commands. Keep same-change implementation and tests easy to locate within an owner; a capability module can contain several task-sized slices without creating a directory for each tiny feature. Do not impose a new directory layout on a repository whose navigation already works.
 
-Use [Context navigation](../context-navigation.md) for the reading protocol and worked examples. Use [Directed graph map](graph-map.md) when adding a module-level dependency overview or task queries. Root instructions carry navigation facts and actual query entry points; generated symbols/edges stay in tools. Start with imports/references, distinguish allowed from observed edges, and expose unresolved or stale results. A whole-repository diagram or custom indexer is not a required artifact.
+Use [Context navigation](../../context-navigation.md) for the reading protocol and worked examples. Use [Directed graph map](graph-map.md) when adding a module-level dependency overview or task queries. Root instructions carry navigation facts and actual query entry points; generated symbols/edges stay in tools. Start with imports/references, distinguish allowed from observed edges, and expose unresolved or stale results. A whole-repository diagram or custom indexer is not a required artifact.
 
 ## Concept boundaries
 
-Architecture boundaries are not only about code ownership. They also protect the identity of a system.
+A change can be clean at every module boundary and still be wrong because it turns the project into a different product: a local compressor becoming a cloud platform, a focused library becoming a framework. That boundary is not a module rule and does not belong in `AGENTS.md` as advice. It is the `Is not` line of the project's Soul block in `SPEC.md` (see [Soul](../../soul.md)).
 
-A change can be technically clean and still be wrong if it expands the concept beyond what the project promises.
-
-Examples:
-
-- A local video compressor becoming a cloud video platform
-- A remote execution primitive becoming a full remote desktop product
-- A focused library becoming a framework without a concrete need
-
-When evaluating a structural change, ask two questions:
-
-1. Does this belong to the existing concept, or does it create a different product?
-2. Does this preserve the user's existing mental model?
-
-A boundary violation is not only "module A imports module B". It can also be "the project no longer means the same thing."
+Before a structural change that adds a capability, read `Is` / `Is not`. If the change moves the project toward an `Is not`, stop structural work and go to Will — or, if the user is clearly asking for a different product, propose the Soul amendment. If there is no Soul block, there is no concept boundary to enforce; do not invent one.
 
 ## How much structure
 
@@ -141,7 +128,7 @@ You must be able to name the event that pushed you up a level. "It might grow" i
 
 Never skip a level in anticipation. Moving up late costs one refactor; moving up early costs a tax on every change forever, and the refactor anyway when the guess turns out wrong.
 
-L3 and L4 apply to *one module at a time*. A repository is usually L1 with one module at L2 and nothing at L3.
+L3 and L4 apply to *one module at a time*. A repository is usually L1 with one module at L2 and nothing at L3. Skeleton decides that a module has earned a domain model; what that model's states, values and transitions look like is Organ's work.
 
 ## The artifact
 
@@ -165,7 +152,7 @@ Prose enforces nothing. Pick the cheapest mechanism that fails the build:
 3. **A test that inspects the source.** When nothing above fits.
 4. Prose. Not an option.
 
-A frame invariant from `gadfly` is enforced the same way. It must not become a second, parallel mechanism: if it can be expressed as a forbidden import or a forbidden location, it belongs in the existing boundary check.
+A frame invariant from Discernment is enforced the same way. It must not become a second, parallel mechanism: if it can be expressed as a forbidden import or a forbidden location, it belongs in the existing boundary check.
 
 Prefer 1 over 2 harder than feels natural. A large share of the boundaries people reach for architecture tests to protect could just be a directory the language already refuses to let you cross.
 
@@ -194,4 +181,6 @@ Do not rewrite. Read `retrofit.md`. The short version: declare the boundary you 
 - Did ordinary changes repeatedly depend on undocumented neighbor internals or prior conversation history? Fix the boundary/fact; do not mistake a one-off diagnostic read for this failure.
 - If graph navigation exists, are edge directions, evidence, freshness, truncation, and unresolved relationships visible, with allowed and observed edges separate?
 - Does every directory have an owner and a reason to change, or did a `shared/` appear because two things looked alike?
+- Did a structural change move the project toward a Soul `Is not` without going through Will?
+- Did I design the inside of a module (states, data shapes) here instead of leaving it to Organ?
 - Is root `AGENTS.md` longer than one screen?

@@ -1,8 +1,8 @@
 interface:
-  display_name: framework
-  short_description: Shape intent, test solution paths, and govern code changes
-  default_prompt: Use $framework to propose a concrete plan, resolve consequential
-    decisions, and route the work to the appropriate mode.
+  display_name: incarnate
+  short_description: Carry a project from soul to body — intent, path, structure, design of parts, and safe change
+  default_prompt: Use $incarnate to propose a concrete plan, resolve consequential
+    decisions, and route the work to the layer and mode it belongs to.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

@@ -14,7 +14,7 @@
 
 - <repo-specific boundary rule> — <actual checker/config path>
 - <checked source/tests; strictness and exception config paths>
-- <measurement files whose changes require separate review under Steward>
+- <measurement files whose changes require separate review under Metabolism>
 
 List actual enforced policy; do not paste generic design advice. Explain a
 necessary judgment-only limitation as such, with its observation/review owner.

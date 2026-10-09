@@ -22,7 +22,7 @@ Ordered roughly by how often it happens and how well it hides.
 
 **Moving the gate.** `continue-on-error: true` in CI, `--maxfail`, a `deselect` or `testpaths` narrowed in config, `|| true` appended to a make target, a timeout raised until a hanging test passes, retries added to a flaky test instead of a diagnosis.
 
-The last category deserves its own rule: **any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement. The same applies to compiler/type-checker strictness, analyzer severity, excluded paths, dependency policies, and diagnostic baselines. Route a deliberate policy change to Surveyor, preserve the agreed behavior, and review its diff separately. Existing authorization still applies; a type error alone does not trigger Surveyor.
+The last category deserves its own rule: **any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement. The same applies to compiler/type-checker strictness, analyzer severity, excluded paths, dependency policies, and diagnostic baselines. Route a deliberate policy change to Skeleton, preserve the agreed behavior, and review its diff separately. Existing authorization still applies; a type error alone does not trigger Skeleton.
 
 ## Two cases the four rules don't cover on their own
 
@@ -161,7 +161,7 @@ Give the reviewer only:
 
 Do **not** give it the implementation conversation, the implementer's chain of explanations, failed attempts, or a defense of the chosen design. Ask it to treat the implementation as untrusted and check the behavior, contracts, failure semantics, and whether the tests could pass while the requested behavior is still wrong.
 
-If a fresh reviewer cannot judge correctness without the author's conversation history, do not add the conversation. That is evidence of one of four things: the behavior is underspecified, the diff is too broad, a repository fact is missing, or a boundary leaks. Fix that problem or route the structural part to `surveyor`.
+If a fresh reviewer cannot judge correctness without the author's conversation history, do not add the conversation. That is evidence of one of four things: the behavior is underspecified, the diff is too broad, a repository fact is missing, or a boundary leaks. Fix that problem or route the structural part to Skeleton.
 
 Tier 1 deliberately skips this extra pass unless repository policy already requires review. The process may not cost more than the change.
 

@@ -1,6 +1,6 @@
 # Check policy and public contracts
 
-Read when establishing or changing static checks or module contracts. Surveyor owns the policy and structural wiring; Steward executes it for ordinary changes and protects verification integrity. Do not rerun Surveyor for each type error or each new feature.
+Read when establishing or changing static checks or module contracts. Skeleton owns the policy and structural wiring; Metabolism executes it for ordinary changes and protects verification integrity. Do not rerun Skeleton for each type error or each new feature.
 
 ## Establish a useful gate
 
@@ -20,13 +20,13 @@ Run the full required gate even when reading only a local slice. Prefer concise 
 
 Public surfaces declare inputs, outputs, failure semantics, state transitions, and responsibility for validating external data. Use distinct state/result variants when optional fields otherwise allow invalid combinations. Distinguish IDs or units when confusing them has a concrete cost. Keep language-specific types and schemas as the source of truth; avoid duplicating them in prose.
 
-Do not force an agent to inspect implementation for important caller semantics. For example, `save(record): Promise<void>` does not state whether duplicate IDs replace or reject, whether completion means durable persistence, or whether failure can leave partial state. Specify only the semantics this project promises, near the contract, and verify them behaviorally through Steward. Do not duplicate exported names/types in instruction files.
+Do not force an agent to inspect implementation for important caller semantics. For example, `save(record): Promise<void>` does not state whether duplicate IDs replace or reject, whether completion means durable persistence, or whether failure can leave partial state. Specify only the semantics this project promises, near the contract, and verify them behaviorally through Metabolism. Do not duplicate exported names/types in instruction files.
 
-At JSON, network, file, or plugin boundaries, validate untrusted values at runtime before treating them as domain values. A TypeScript assertion, Python cast, or C# null-forgiving operator is not validation. Type annotations and schemas cannot prove prices, authorization, retry/idempotency behavior, or other business semantics: hand those observations to Steward's behavior verification.
+At JSON, network, file, or plugin boundaries, validate untrusted values at runtime before treating them as domain values. A TypeScript assertion, Python cast, or C# null-forgiving operator is not validation. Type annotations and schemas cannot prove prices, authorization, retry/idempotency behavior, or other business semantics: hand those observations to Metabolism's behavior verification.
 
 ## Protect against bypasses
 
-Surveyor records which config, CI entry points, boundary manifests, and baseline files define the measurement. Steward treats changes to those files as verification-policy changes, using its existing tier ordering and review rather than asking for permission again on authorized work.
+Skeleton records which config, CI entry points, boundary manifests, and baseline files define the measurement. Metabolism treats changes to those files as verification-policy changes, using its existing tier ordering and review rather than asking for permission again on authorized work.
 
 - Detect prohibited escape hatches with the available typed lint/analyzer rules. Review what cannot be detected automatically; do not claim a prose rule is compiler-enforced.
 - Inspect newly introduced `any`/`Any`, assertions/casts, null-forgiving operators, diagnostic ignores, analyzer disables, unchecked/unsafe code, excluded paths, and manifest/visibility expansions. Judge their actual scope; a safe const assertion or checked conversion is not automatically a defect.
@@ -36,4 +36,4 @@ Surveyor records which config, CI entry points, boundary manifests, and baseline
 
 ## Handoff
 
-Record in the existing root/module instructions: exact check commands, checked scope, public contract location, external-data validation owner, and any narrow exception plus its alternative check. Omit fields irrelevant to the module. Hand these facts and remaining limitations to Steward; no new report or mandatory architecture layer is needed.
+Record in the existing root/module instructions: exact check commands, checked scope, public contract location, external-data validation owner, and any narrow exception plus its alternative check. Omit fields irrelevant to the module. Hand these facts and remaining limitations to Metabolism; no new report or mandatory architecture layer is needed.

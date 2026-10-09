@@ -1,6 +1,6 @@
 # Task-local context navigation
 
-Read when locating a change, choosing what to read next, or recovering from an unproductive search. Surveyor makes this navigation possible; Steward uses it. The examples specify the decision pattern, not required filenames or tools.
+Read when locating a change, choosing what to read next, or recovering from an unproductive search. Skeleton makes this navigation possible; Metabolism uses it. The examples specify the decision pattern, not required filenames or tools.
 
 ## Locate, read, expand, stop
 
@@ -27,7 +27,7 @@ This borrows the direction of program slicing; symbol/import traversal is not a 
 
 Reading another module's internals to investigate a failure is permitted. Do not introduce an internal import or change ownership merely because you inspected it.
 
-Route to Surveyor when an ordinary change requires an internal cross-module dependency, ownership/policy change, or repeated reliance on undocumented neighbor details. A public contract addition within the same owner remains Steward tier 3 unless dependency or ownership shape also changes. Route to Gadfly when the approach itself fails; do not confuse search difficulty with a failed solution path.
+Route to Skeleton when an ordinary change requires an internal cross-module dependency, ownership/policy change, or repeated reliance on undocumented neighbor details. A public contract addition within the same owner remains Metabolism tier 3 unless dependency or ownership shape also changes. Route to Organ when the change keeps wanting another special case around a state or data shape the model does not express. Route to Discernment when the approach itself fails; do not confuse search difficulty with a failed solution path.
 
 ## Worked examples
 
@@ -54,8 +54,8 @@ Route to Surveyor when an ordinary change requires an internal cross-module depe
 **Request:** exporting an empty dataset crashes in `records.normalize`.
 
 - Read the failing test, export call, and `normalize` contract. Inspect `normalize` internals if the trace or reproduction points there.
-- If `normalize` violates its stated empty-input behavior, fix that behavior in its existing owner under Steward; cross-module diagnosis alone does not trigger Surveyor.
-- If export can only work by reaching into records' private cache, propose a contract seam or responsibility correction. Ownership/dependency changes enter Surveyor before implementation.
+- If `normalize` violates its stated empty-input behavior, fix that behavior in its existing owner under Metabolism; cross-module diagnosis alone does not trigger Skeleton.
+- If export can only work by reaching into records' private cache, propose a contract seam or responsibility correction. Ownership/dependency changes enter Skeleton before implementation.
 
 ### D. Config-selected plugin
 

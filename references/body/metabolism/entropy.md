@@ -37,7 +37,7 @@ Practical rule: grep for the **bare string name** in every file type, not just s
 A recurring task, not a habit. Triggered by the ratchet's number rising, by a release, or by a fixed cadence.
 
 1. Run the detectors below. Read the list; do not act on it yet — these tools have false positives and the false positives are exactly the reflection cases above.
-2. Pick **one** category. Not one item, not everything.
+2. Pick **one** category — the four above, or retired rules (below). Not one item, not everything.
 3. For each candidate: grep by string name, check the manifest entry points, run the full suite.
 4. Delete in **its own commit**, deletion only, no other changes. A pure deletion commit is trivially revertable, which is what makes the whole thing cheap enough to be worth doing. A deletion mixed into a feature commit is a landmine.
 5. Lower the baseline in the same commit.
@@ -83,6 +83,18 @@ git log --diff-filter=A --format=%cs -1 -- <path>   # when did this file arrive
 git log --oneline -1 -- <path>                      # last time anyone touched it
 ```
 A file untouched for two years is not automatically dead — it may be stable, which is a virtue. But an untouched file that also appears in no detector's *live* set is a strong candidate.
+
+## Rule retirement
+
+Code is not the only thing that accumulates. Prohibitions, boundary rules, ratchets, diagnostic exceptions, frame invariants and `AGENTS.md` lines are all added for a reason, and nothing ordinary ever removes them when the reason goes away. The result is legalism: a repository whose checks are all obeyed and partly meaningless, where an agent spends effort satisfying rules that protect nothing — and learns that rules are arbitrary.
+
+Lineage makes this tractable (see [Soul](../../soul.md)). A check that serves a `SPEC.md` entry cites its ID, so:
+
+- **When an entry is lifted or amended**, `rg '\bN3\b'` finds every check, test, config rule and comment that existed for it. Retire or revise them in the same change as the amendment, or immediately after in their own commit. A rule loosened in `SPEC.md` while its check still enforces the old version is the worst available state — the same failure `friction.md` warns about.
+- **During a sweep**, pick checks that cite IDs no longer in `SPEC.md`. Those are ritual: the reason is gone, the check remains. They are free deletions once you confirm no other entry depends on them.
+- **Checks with no citation** are not automatically ritual — many protect local invariants or come from the repository's history. Leave them unless a triaged friction entry names them.
+
+Retiring a check is a change to the measurement: tier 2, its own commit, the reason in the message (the amendment line or the missing ID). Never retire a check to make a change land; that is verification tampering however it is phrased.
 
 ## The ratchet
 

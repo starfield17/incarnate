@@ -1,8 +1,8 @@
-# Producer
+# Will
 
 The failure this prevents: a user says "I want to build a photo organizer," the agent starts a scaffold with a `src/` tree, a config layer, a plugin system, a test suite, and a SQLite schema — and three days later nobody has organized a single photo. The gap isn't technical. It's that nobody asked what the project is *for*.
 
-Producer closes that gap and writes down the answer in a form that survives context compaction.
+Will closes that gap and writes down the answer in a form that survives context compaction.
 
 ## The one rule that governs everything else
 
@@ -16,7 +16,7 @@ If two plausible answers lead to the same document, don't ask. This single filte
 
 ## Step 0 — Decide whether to run at all
 
-Producer that runs on everything is worse than no Producer. Skip it, say nothing about it, and just do the work when:
+Will that runs on everything is worse than no Will. Skip it, say nothing about it, and just do the work when:
 
 - The task is small enough that building it costs less than discussing it (a shell one-liner, a regex, a 20-line script).
 - The user already supplied a detailed description, spec, PRD, or issue with no consequential intent gaps or contradictions.
@@ -29,9 +29,9 @@ Budget: **two proposal/comment rounds are a convergence checkpoint, not a hard l
 
 ## Proposal-first intent work
 
-Read [Design Dialogue](../design-dialogue.md) when important intent decisions remain open or the user requests deep examination. Trigger deeper discussion automatically for conflicting goals, an unclear completion scenario, a means without a purpose, or a scope choice that changes product identity.
+Read [Design Dialogue](../../design-dialogue.md) when important intent decisions remain open or the user requests deep examination. Trigger deeper discussion automatically for conflicting goals, an unclear completion scenario, a means without a purpose, or a scope choice that changes product identity.
 
-Propose the smallest complete plan and its consequential assumptions before asking for parameters. Let comments reveal what matters, then deepen only those choices and their dependencies. Preserve unaffected decisions. Technical uncertainty goes to evidence or Gadfly; user priorities stay here.
+Propose the smallest complete plan and its consequential assumptions before asking for parameters. Let comments reveal what matters, then deepen only those choices and their dependencies. Preserve unaffected decisions. Technical uncertainty goes to evidence or Discernment; user priorities stay here.
 
 ## Step 1 — The fork: do they want the thing, or want to make the thing?
 
@@ -83,15 +83,15 @@ Most requests are T1 or T2. Suspect yourself if you land on T4 — check that a 
 
 ## Step 3b — Frame, when the path is not obvious
 
-Tier and delivery settle what the thing is *for*. They do not settle what kind of problem it is. When a Gadfly trigger holds — the medium fights the problem, the plan implies dozens of near-identical hand-written pieces, the user says it is easy to fail, or the user offers a hunch ("it's basically a compiler") — read [Gadfly](../gadfly/guide.md) now, before the do-not-build list, because the chosen frame produces prohibitions of its own. Skip for T1 and for anything with an obvious standard solution.
+Tier and delivery settle what the thing is *for*. They do not settle what kind of problem it is. When a Discernment trigger holds — the medium fights the problem, the plan implies dozens of near-identical hand-written pieces, the user says it is easy to fail, or the user offers a hunch ("it's basically a compiler") — read [Discernment](../discernment/guide.md) now, before the do-not-build list, because the chosen frame produces prohibitions of its own. Skip for T1 and for anything with an obvious standard solution.
 
 This is the same move as the challenged defaults above, aimed at the solution path instead of the requirements: state the path that would happen by default, and make it survive an objection.
 
-Carry the completion scenario and relevant constraints into Gadfly. If path analysis exposes a goal, priority, or acceptable-cost conflict, resolve that choice here before continuing. Return with the decision and its reason; update only the affected plan and prohibitions. A mode switch must name a specific blocker, not restart the interview.
+Carry the completion scenario and relevant constraints into Discernment. If path analysis exposes a goal, priority, or acceptable-cost conflict, resolve that choice here before continuing. Return with the decision and its reason; update only the affected plan and prohibitions. A mode switch must name a specific blocker, not restart the interview.
 
 ## Step 4 — Derive the do-not-build list
 
-Derive the prohibitions from the tier, delivery form, and chosen Frame. Include them in the proposed plan for comment; do not add a separate yes/no approval step for each list or rule.
+Derive the prohibitions from the tier, delivery form, chosen Frame, and — for a build-it outcome — the Soul draft (Step 6 is written alongside this step, not after it). At T3 and T4, each entry cites what it derives from (`← S1`, `← D2`, `← T3`) and names how it is verified: `check: <command>` or `review: <what a reader looks for>`. Include them in the proposed plan for comment; do not add a separate yes/no approval step for each list or rule.
 
 Two properties make an entry work:
 
@@ -105,7 +105,7 @@ Two properties make an entry work:
 | Simple storage | No database, no ORM; state is one JSON file |
 | Don't add extras | No CLI flags beyond the ones listed here |
 
-**It must be numbered.** Numbers make constraints addressable in both directions: the agent can cite one ("skipped the fallback per N3"), and the user can lift one surgically ("drop N3"). An unnumbered rule can only be accepted wholesale or forgotten wholesale.
+**It must be numbered.** Numbers make constraints addressable in both directions: the agent can cite one ("skipped the fallback per N3"), and the user can lift one surgically ("drop N3"). An unnumbered rule can only be accepted wholesale or forgotten wholesale. The number is also what a check cites (`# N3 ← S1`), so that lifting N3 later finds every piece of body that existed only for it.
 
 Starting sets by tier — adjust, don't recite mechanically:
 
@@ -130,56 +130,29 @@ An interviewer that always produces a spec is a scope-inflation machine. Three l
 
 **C · Build it.** Only this one earns the full document.
 
-Match the fill depth to the tier. A T1 script gets the first three lines and two prohibitions; the other sections don't exist. If Producer generates a "Prior art" section for a ten-line script, it has become the thing it opposes.
+Match the fill depth to the tier. A T1 script gets `Done when`, `Delivery` and two prohibitions — no Soul block; the other sections don't exist. If Will generates a "Prior art" section for a ten-line script, it has become the thing it opposes.
 
-Steps 6 and 7 apply to the full build-it outcome, at the depth justified by the tier.
+Step 6 applies to the full build-it outcome, at the depth justified by the tier.
 
-## Step 6 — Define the quality contract
+## Step 6 — Draft the Soul
 
-A specification that only says what to build still leaves the agent optimizing against its default assumptions. Before writing the artifact, define the project's **quality contract**: the few properties that determine whether a solution feels correct rather than merely functional.
+A specification that only says what to build still leaves the agent optimizing against its default assumptions, and every list below will be incomplete. The Soul block is the generative rule for the cases the lists did not anticipate. Its format, tests and ownership are in [Soul](../../soul.md); this step is only how Will drafts it.
 
-Do not write marketing adjectives. Convert taste into observable trade-offs.
+Draft it from the user's own words and the intent fork, and present it inside the proposal for comment — the user owns it, so it is never written silently.
 
-Bad:
+1. **`Is`** — one line: what this is and for whom, carrying the craft/consumer intent. "A double-click photo sorter for my mother; consumer intent."
+2. **`Is not`** — the two or three products this is most tempted to become. Predict the agent's own wrong directions here: a plugin framework because two abstractions appeared, a platform because platforms look impressive, a cloud service because syncing is "obvious".
+3. **Tenets `S1`–`S3`** — only trade-offs that would decide a real ambiguity, each with the tempting, working solution it rejects. Convert taste into a ranking, never an adjective:
 
-- modern
-- powerful
-- user friendly
+| Rejected | Tenet |
+|---|---|
+| modern, powerful, user friendly | — (adjectives decide nothing; strike them) |
+| simple but not simplistic | `S1 Concrete over extensible — rejects: a plugin interface before a second implementation exists` |
+| flexible but not magical | `S2 Visible over clever — rejects: hidden index files; every result is inspectable in the folder` |
 
-Good:
+A T2 project usually needs only `Is`. If no tenet passes the rejection test, write none: an empty tenet list is honest, a decorative one teaches the reader to skip the block.
 
-- simple but not simplistic: avoid abstraction that exists only for future possibilities
-- flexible but not magical: important state and behavior must remain observable
-- detailed but not noisy: additions must reinforce the core mental model
-
-The quality contract answers:
-
-- What should this project optimize for?
-- What tempting solutions would technically work but violate the project's identity?
-- What trade-off should an agent preserve when requirements are ambiguous?
-
-## Step 7 — Predict failure modes
-
-Before implementation, list the likely wrong directions an agent may take. The purpose is not to describe bugs; it is to shrink the search space.
-
-Format:
-
-```
-Failure mode:
-Why it is tempting:
-What to do instead:
-```
-
-Examples:
-
-- Failure: add a plugin framework because two abstractions appeared
-  - Why tempting: it looks extensible
-  - Instead: keep the concrete path until a real second implementation exists
-
-- Failure: turn a focused local tool into a platform
-  - Why tempting: platforms appear more impressive
-  - Instead: preserve the original scope and user mental model
-```
+Then derive the spirit from the soul: each `D` decision and `N` prohibition that follows from a tenet cites it (`← S2`), as described under lineage in [Soul](../../soul.md).
 
 ## The artifact
 
@@ -192,23 +165,26 @@ Keep it to one page. It only works if it gets reread, and it only gets reread if
 ```markdown
 # <project>
 
-Intent: craft | consumer — <one line on why this exists>
+## Soul                     <!-- owned by the user; agents propose, never edit -->
+Is:      <what this is, for whom> — craft | consumer
+Is not:  <the two or three things it is tempted to become>
+S1 <A> over <B> — rejects: <tempting working solution>
+Status:  building
+
+## Spirit
 Done when: <one checkable scenario, at most three>
-Delivery: <exactly how it gets launched>
-Quality: <one or two observable trade-offs>
-Avoid: <likely wrong direction> → <preferred response>
-Decisions: <consequential choices and short reasons; omit if obvious>
-Open: <remaining assumptions or experiments; omit if none>
+Delivery:  <exactly how it gets launched>
+D1 <consequential decision> ← <S#/T#> — <short reason>
+Open:      <remaining assumptions or experiments; omit if none>
 
 ## Do not build
-- N1 <mechanically checkable prohibition>
+- N1 <mechanically checkable prohibition> ← <S#/D#/T#> — check: <cmd> | review: <what>
 - N2 ...
-- N3 ...
 - N9 When something missing or broken turns up outside this spec, append it
      to "Found · Not doing" and keep going. Do not implement it.
 
 ## Frame
-(only if gadfly ran — its block goes here; the invariant also appears above as an N-entry)
+(only if Discernment ran — its block goes here; its invariants are F-entries with checks)
 
 ## Prior art
 - Checked <A>, <B> — not used because <one line>
@@ -216,20 +192,25 @@ Open: <remaining assumptions or experiments; omit if none>
 
 ## Found · Not doing
 (during implementation, append here without changing the spec above;
- an authorized Producer re-entry may revise only affected decisions)
+ an authorized Will re-entry may revise only affected decisions)
+
+## Amendments
+(one line per change to Soul or Spirit: date · ID · old → new · reason · affected IDs)
 ```
 
-The **Intent** line isn't decoration. A prohibition list is an enumeration and enumerations are never complete; craft-vs-consumer is the generative rule that lets the agent decide the cases the list didn't anticipate. Lookup table and rule, both needed.
+The **Soul** block isn't decoration. A prohibition list is an enumeration and enumerations are never complete; the intent fork, `Is not` and the tenets are the generative rule that lets the agent decide the cases the list didn't anticipate. Lookup table and rule, both needed.
 
-The **Found · Not doing** section is a pressure valve, and also the user's backlog. If it grows fast, that's a signal in itself — the definition of done was drawn in the wrong place. During implementation the spec stays fixed; an authorized Producer re-entry may update affected decisions and their reasons without rewriting settled scope.
+The **Found · Not doing** section is a pressure valve, and also the user's backlog. If it grows fast, that's a signal in itself — the definition of done was drawn in the wrong place. During implementation the spec stays fixed; an authorized Will re-entry may update affected decisions and their reasons without rewriting settled scope.
 
-Hand off the goal, non-goals, completion scenario, and consequential reasons together with remaining assumptions and any adopted Frame. Surveyor and Steward use these as inputs rather than repeating the intent discussion.
+`Status` becomes `done` only after the Done-when scenario has been witnessed in the delivery form — for the T3 case, a double-click on a machine like the user's, not a test run. Record it as `Witnessed:` under the Soul block. A failed witness is evidence for a Will re-entry, not a bug to be quietly patched.
+
+Hand off the Soul block, completion scenario, decisions with their reasons, remaining assumptions and any adopted Frame. Skeleton, Organ and Metabolism use these as inputs rather than repeating the intent discussion.
 
 ## How the four canonical cases resolve
 
 **"I want to build a budgeting app"** → consumer intent, obviously. Search first. Firefly III, Actual Budget, a spreadsheet. Best outcome: no code, terminate at A. Only if a specific requirement rules all of them out does this proceed, and then the spec centers on that one requirement.
 
-**"I want a script to bulk-rename files"** → skip Producer's interview entirely. T1, zero questions, write the script. Asking about target users here would be self-parody.
+**"I want a script to bulk-rename files"** → skip Will's interview entirely. T1, zero questions, write the script. Asking about target users here would be self-parody.
 
 **"I want to build something to organize my mom's photos"** → T3. Barely discuss features. The whole conversation is delivery: does she double-click an icon? Is there a terminal anywhere in this? Does it survive her not knowing what a folder path is? Delivery form then overrides the single-file default, because packaging needs structure.
 
@@ -239,10 +220,12 @@ Hand off the goal, non-goals, completion scenario, and consequential reasons tog
 
 - Did I ask anything whose answer wouldn't have changed the document?
 - Did I offer a concrete plan for comment before asking for parameters?
-- Did each deeper round or Gadfly handoff resolve a consequential choice rather than repeat the discussion?
+- Did each deeper round or Discernment handoff resolve a consequential choice rather than repeat the discussion?
 - Is every prohibition something a third party could verify by reading the code?
 - Did I recommend an existing tool to someone with craft intent? (bad)
 - Did I generate a full document for a ten-line script? (bad)
+- Does every tenet name what it rejects? Did the user see the Soul draft, rather than finding it written?
+- Does every N-entry cite its source and name a `check:` or `review:`?
 - Is the definition of done a scenario, or did it become a feature list?
 - Did the delivery form get settled before the prohibitions?
-- If gadfly ran, did its frame invariant become a numbered prohibition with a check behind it?
+- If Discernment ran, did its frame invariants become F-entries with a check behind each?

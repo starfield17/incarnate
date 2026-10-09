@@ -43,7 +43,7 @@ test       **/*.spec.ts
 # Everything else is tier 1.
 ```
 
-Getting the `contract` list right is most of the value here, and it is the part only this repository knows. If `surveyor` has already run, the public surface files named in each module's `AGENTS.md` are exactly this list — copy them over. `module-root` entries name directories whose first-level children are architectural modules; a new or removed child is mechanically tier 4. This closes the common gap where the prose says 'new module = structure' but the classifier cannot see it.
+Getting the `contract` list right is most of the value here, and it is the part only this repository knows. If Skeleton has already run, the public surface files named in each module's `AGENTS.md` are exactly this list — copy them over. `module-root` entries name directories whose first-level children are architectural modules; a new or removed child is mechanically tier 4. This closes the common gap where the prose says 'new module = structure' but the classifier cannot see it.
 
 ## The classifier
 
@@ -126,7 +126,7 @@ if not changed and not structure_events:
     sys.exit(0)
 
 if structure_events or hits["structure"]:
-    print("tier 4 — STRUCTURE. Run Surveyor before continuing, then return to Steward.")
+    print("tier 4 — STRUCTURE. Run Skeleton before continuing, then return to Metabolism.")
     for event in structure_events:
         print(f"  {event}")
     for path in hits["structure"]:
@@ -159,7 +159,7 @@ Run it **twice** — once against the plan, once against the finished diff. The 
 
 **Tier 3 · contract.** Stop and produce three things before touching anything: the list of call sites (`rg` or available symbol-reference tools, not memory), what breaks for each, and whether the change is additive or breaking. Additive changes to a surface with a handful of internal callers are usually fine to proceed on after saying so. For breaking changes, seek a human decision if the task has not already authorized the break. Adding one function to a public surface **is** a tier-3 change; the size of the addition is not the issue, the permanence of the promise is.
 
-**Tier 4 · structure.** Re-enter `surveyor` before implementing the structural part. This includes a new/deleted module, moved capability ownership, or an edit to dependency policy/direction. After Surveyor establishes the boundary and its executable check, return to Steward for the implementation. Repository age is irrelevant; mature repositories can hit tier 4 repeatedly.
+**Tier 4 · structure.** Re-enter Skeleton before implementing the structural part. This includes a new/deleted module, moved capability ownership, or an edit to dependency policy/direction. After Skeleton establishes the boundary and its executable check, return to Metabolism for the implementation. Repository age is irrelevant; mature repositories can hit tier 4 repeatedly.
 
 ## Cases that look ambiguous and are not
 
@@ -173,6 +173,8 @@ Run it **twice** — once against the plan, once against the finished diff. The 
 | Adding a feature flag defaulting to off | 1 | Until something reads it across a boundary |
 | Deleting a module nobody imports | 4 | The module set is the structure |
 | Changing a config default in production | 3 | Config is a contract with the deployment, and it has no test |
+| Editing a check or test that cites a `SPEC.md` ID (`# N2 ← S2`) | 2 at least | It is the measurement of a decision; it changes only when the decision did |
+| Editing the Soul block in `SPEC.md` | — | Not a tier: the user owns it. Agents propose amendments; see `soul.md` |
 
 ## When the tier rises mid-task
 
