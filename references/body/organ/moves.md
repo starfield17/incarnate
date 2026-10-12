@@ -89,7 +89,7 @@ def test_every_pair_is_either_allowed_or_rejected():
                 assert result.next.s == expected, (state, event)
 ```
 
-`ALL_STATES` and `ALL_EVENTS` must be derived from the types (`typing.get_args`, an enum's members), not typed out again — otherwise a new state silently escapes the test. Watch it fail once by deleting a row from the table.
+`ALL_STATES` and `ALL_EVENTS` must be derived from the types (`typing.get_args`, an enum's members), not typed out again — otherwise a new state silently escapes the test. In C/C++ without enum reflection, generate declarations and test cases from one list (for example, an X-macro); for C++ variants, derive alternatives with `std::variant_size` / `std::variant_alternative` and provide a sample factory for each. Watch it fail once by deleting a row from the table.
 
 ## Idioms by language
 
@@ -102,3 +102,7 @@ def test_every_pair_is_either_allowed_or_rejected():
 **Go.** No sum types. Use a typed constant set for the state and the `exhaustive` linter (via golangci-lint) on `switch`; or a sealed interface (unexported marker method) with one struct per state and a type switch. Keep state changes inside one method on the owning type; unexported fields stop outside assignment.
 
 **C#.** An abstract record with one sealed record per state, matched with a `switch` expression; treat CS8509 (non-exhaustive switch) as an error. Nullable reference types on, so a field that exists in only one state is not nullable in every state. One static `Parse`/`TryParse` per domain value.
+
+**C.** An enum tag plus a union stores state-specific data, but the compiler does not keep tag and payload in sync. Hide the representation behind an opaque handle; constructors and the owner's transition function maintain that invariant. Use `-Wswitch-enum` as an error for missing cases, and enumerating tests for tag/payload consistency and rejected transitions. Distinct struct wrappers for IDs where mix-ups cost; one checked parser per boundary, with explicit status, ownership and cleanup semantics. See [c.md](../skeleton/enforcement/c.md).
+
+**C++.** `std::variant` (C++17+) with one type per state; `std::visit` with explicit overloads, avoiding a generic catch-all that silently handles new alternatives. Decide throwing-update / valueless-state behavior. Distinct structs for IDs and units; RAII and `std::unique_ptr` for owned resources, with borrowed lifetimes stated. One parser returns domain values or the repository's error type (`std::expected` requires C++23); casts do not validate. See [cpp.md](../skeleton/enforcement/cpp.md).

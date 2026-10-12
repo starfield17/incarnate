@@ -28,6 +28,7 @@ Before deleting, know that static analysis under-reports usage in these cases. E
 - **Templates and query strings** — a name that only appears inside an HTML template, a SQL string, or a serialized ORM query.
 - **Serialized data and migrations** — a class removed today breaks the unpickling of a queue message written yesterday, and old migrations that import application code break on replay.
 - **Public API of a published library** — the callers are not in this repository and grep cannot see them.
+- **Native callbacks and build variants** — C/C++ function pointers, FFI, `dlsym`/`GetProcAddress`, generated registration tables, and code selected only by another target or preprocessor configuration.
 - **Tests as the only caller** — a function used only by tests is dead code with a witness. Delete both, unless the test is a characterization test of behavior something else relies on.
 
 Practical rule: grep for the **bare string name** in every file type, not just source — templates, configs, YAML, migrations, docs. Then check what the deployment starts. Then delete.
@@ -76,6 +77,13 @@ cargo build --workspace               # dead_code warnings, on by default
 cargo machete                         # unused dependencies, fast
 cargo +nightly udeps                  # slower, more accurate
 ```
+
+**C / C++**
+```bash
+cmake --build build                   # configured -Wunused-function / -Wunused-variable diagnostics
+clang-tidy -p build <owned-source> --checks='-*,clang-analyzer-deadcode.DeadStores'
+```
+The build must have the warning policy enabled; see [C](../skeleton/enforcement/c.md) and [C++](../skeleton/enforcement/cpp.md). Unused file-local symbols and dead stores are candidates, not a whole-program unused API report. Use the real compilation database and supported build variants; exported symbols, callbacks, templates and conditional compilation may have consumers outside the analyzed configuration. Linker garbage collection removes unreachable sections from one artifact; it does not prove that deleting their source is safe.
 
 **Any language**
 ```bash

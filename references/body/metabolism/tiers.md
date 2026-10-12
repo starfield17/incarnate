@@ -17,10 +17,15 @@ structure  .importlinter
 structure  .dependency-cruiser.js
 structure  tools/boundaries.yaml
 structure  tools/dependency-policy.yaml
+# C/C++ examples — use the repository's actual policy paths.
+structure  cmake/CheckPolicy.cmake
+structure  .clang-tidy
 
 # Tier 3 — contract. Someone outside this module or repository process depends on it.
 contract   src/modules/*/index.ts
 contract   src/modules/*/public.py
+contract   src/modules/*/include/**
+contract   src/modules/*/exports.map
 contract   **/openapi.yaml
 contract   **/*.proto
 contract   migrations/**
@@ -39,11 +44,20 @@ test       **/test_*.py
 test       **/*_test.go
 test       **/*.test.ts
 test       **/*.spec.ts
+test       **/*_test.c
+test       **/*_test.cc
+test       **/*_test.cpp
+test       **/*_test.cxx
+test       cmake/TestRegistration.cmake
 
 # Everything else is tier 1.
 ```
 
 Getting the `contract` list right is most of the value here, and it is the part only this repository knows. If Skeleton has already run, the public surface files named in each module's `AGENTS.md` are exactly this list — copy them over. `module-root` entries name directories whose first-level children are architectural modules; a new or removed child is mechanically tier 4. This closes the common gap where the prose says 'new module = structure' but the classifier cannot see it.
+
+For C/C++, the `include/**` example assumes an exclusively public header tree; register actual public headers (including `.hpp` or template implementation files) and export lists, not every `.h` file. Match the repository's test naming and helper paths to [verification.md](verification.md). Public signatures, exposed layouts and exported symbols can change an API/ABI contract even when this repository's callers still compile.
+
+CMake files may mix ordinary source lists, test registration and dependency/check policy. Classify by the responsibility changed: test registration is at least tier 2; dependency direction, public include scope or compiler/analyzer policy is tier 4. The path-only classifier cannot distinguish edits inside one file: register a mixed file at its highest applicable tier, accepting conservative results. Do not assign every `CMakeLists.txt` tier 4 merely because it is a build file; use existing dedicated configuration paths where available.
 
 ## The classifier
 
@@ -159,7 +173,7 @@ Run it **twice** — once against the plan, once against the finished diff. The 
 
 **Tier 3 · contract.** Stop and produce three things before touching anything: the list of call sites (`rg` or available symbol-reference tools, not memory), what breaks for each, and whether the change is additive or breaking. Additive changes to a surface with a handful of internal callers are usually fine to proceed on after saying so. For breaking changes, seek a human decision if the task has not already authorized the break. Adding one function to a public surface **is** a tier-3 change; the size of the addition is not the issue, the permanence of the promise is.
 
-**Tier 4 · structure.** Re-enter Skeleton before implementing the structural part. This includes a new/deleted module, moved capability ownership, or an edit to dependency policy/direction. After Skeleton establishes the boundary and its executable check, return to Metabolism for the implementation. Repository age is irrelevant; mature repositories can hit tier 4 repeatedly.
+**Tier 4 · structure.** Re-enter Skeleton before implementing the structural part. This includes a new/deleted module, moved capability ownership, or an edit to dependency policy/direction or compiler/analyzer check policy. After Skeleton establishes the boundary and its executable check, return to Metabolism for the implementation. Repository age is irrelevant; mature repositories can hit tier 4 repeatedly.
 
 ## Cases that look ambiguous and are not
 

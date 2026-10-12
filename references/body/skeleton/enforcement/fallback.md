@@ -5,6 +5,8 @@ when adding a dependency for this is more friction than it's worth. Text
 scanning is crude — it will miss dynamic imports and it doesn't understand
 transitive dependencies — so treat this as an interim detector only for the forms demonstrated by probes. It cannot be the sole gate when the required boundary depends on unsupported aliases, relative imports, or syntax.
 
+For C/C++, start with [c.md](c.md) or [cpp.md](cpp.md). The sketch below does not scan native source/header extensions; its `#include` pattern alone provides no C/C++ coverage. Adding extensions still leaves macro-expanded includes, search-path resolution and conditional compilation unresolved.
+
 Put the policy in data, not in the script. The policy is the thing people edit.
 
 `tools/boundaries.yaml`:

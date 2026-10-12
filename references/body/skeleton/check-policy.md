@@ -22,7 +22,7 @@ Public surfaces declare inputs, outputs, failure semantics, state transitions, a
 
 Do not force an agent to inspect implementation for important caller semantics. For example, `save(record): Promise<void>` does not state whether duplicate IDs replace or reject, whether completion means durable persistence, or whether failure can leave partial state. Specify only the semantics this project promises, near the contract, and verify them behaviorally through Metabolism. Do not duplicate exported names/types in instruction files.
 
-At JSON, network, file, or plugin boundaries, validate untrusted values at runtime before treating them as domain values. A TypeScript assertion, Python cast, or C# null-forgiving operator is not validation. Type annotations and schemas cannot prove prices, authorization, retry/idempotency behavior, or other business semantics: hand those observations to Metabolism's behavior verification.
+At JSON, network, file, or plugin boundaries, validate untrusted values at runtime before treating them as domain values. A TypeScript assertion, Python cast, C# null-forgiving operator, or C/C++ pointer or enum cast is not validation. Type annotations and schemas cannot prove prices, authorization, retry/idempotency behavior, or other business semantics: hand those observations to Metabolism's behavior verification.
 
 ## Protect against bypasses
 

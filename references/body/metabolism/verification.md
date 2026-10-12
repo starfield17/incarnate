@@ -8,7 +8,7 @@ Nothing here assumes bad intent. The mechanism is simpler than that: a failing a
 
 Ordered roughly by how often it happens and how well it hides.
 
-**Disabling.** `@pytest.mark.skip`, `@pytest.mark.xfail`, `it.skip` / `xit` / `describe.skip`, `t.Skip()`, `#[ignore]`, `@Disabled`, `@Ignore`. Also renaming `test_foo` to `check_foo` so the runner stops collecting it, and moving a file out of the tests directory.
+**Disabling.** `@pytest.mark.skip`, `@pytest.mark.xfail`, `it.skip` / `xit` / `describe.skip`, `t.Skip()`, `#[ignore]`, `@Disabled`, `@Ignore`; GoogleTest's `GTEST_SKIP()` / `DISABLED_` test names and Catch2's `SKIP()`. Also renaming `test_foo` to `check_foo` so the runner stops collecting it, and moving a file out of the tests directory.
 
 **Removing.** Deleting an assertion but keeping the test, so the test still counts as passing. Deleting an entire test case in a commit whose message is about something else.
 
@@ -21,6 +21,8 @@ Ordered roughly by how often it happens and how well it hides.
 **Re-recording.** Snapshot and golden-file tests regenerated with `--update-snapshots` without anyone reading the new snapshot. This is legitimate roughly half the time, which is why it needs the diff of the snapshot to be read out loud, not just the fact of regeneration.
 
 **Moving the gate.** `continue-on-error: true` in CI, `--maxfail`, a `deselect` or `testpaths` narrowed in config, `|| true` appended to a make target, a timeout raised until a hanging test passes, retries added to a flaky test instead of a diagnosis.
+
+In C/C++, this also includes removing test registration/build targets, narrowing CTest/framework filters, or disabling sanitizer instrumentation or failure reporting. Defining `NDEBUG` disables standard `assert` checks without changing their source count; it does not disable every framework's assertions. If tests rely on standard `assert`, prove an intentional failure still fails in the actual test build. A build with no executed tests is not a passing test run.
 
 The last category deserves its own rule: **any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement. The same applies to compiler/type-checker strictness, analyzer severity, excluded paths, dependency policies, and diagnostic baselines. Route a deliberate policy change to Skeleton, preserve the agreed behavior, and review its diff separately. Existing authorization still applies; a type error alone does not trigger Skeleton.
 
@@ -49,15 +51,23 @@ TEST_GLOBS = [
     "*test_*.py", "*_test.py", "*_test.go", "*_test.rs",
     "*.test.ts", "*.test.tsx", "*.test.js", "*.spec.ts", "*.spec.js",
 ]
+TEST_GLOBS += [
+    f"{name}.{ext}"
+    for ext in ("c", "cc", "cpp", "cxx")
+    for name in ("test_*", "*_test", "*_tests", "*.test")
+]
 
 ASSERT = re.compile(
     r"(\bassert\b|\bassert[A-Z]\w*\(|\bexpect\(|\bshould\b"
-    r"|\bt\.(Error|Fatal)\w*\(|\brequire\.\w+\(|\bassert_\w+!)"
+    r"|\bt\.(Error|Fatal)\w*\(|\brequire\.\w+\(|\bassert_\w+!"
+    r"|\b(?:ASSERT|EXPECT)_[A-Z][A-Z0-9_]*\s*\("
+    r"|\b(?:CHECK|REQUIRE)(?:_[A-Z][A-Z0-9_]*)?\s*\()"
 )
 DISABLE = re.compile(
     r"(@pytest\.mark\.(skip|skipif|xfail)|pytest\.skip\(|@unittest\.skip"
     r"|\b(it|test|describe)\.(skip|todo)\(|\bx(it|describe)\("
-    r"|\bt\.Skip(Now)?\(|#\[ignore\]|@Disabled|@Ignore)"
+    r"|\bt\.Skip(Now)?\(|#\[ignore\]|@Disabled|@Ignore"
+    r"|\b(?:GTEST_SKIP|SKIP)\s*\(|\bDISABLED_\w+)"
 )
 
 
@@ -113,6 +123,8 @@ print("tests intact")
 ```
 
 It is deliberately crude. Counting assertions cannot see `assertEqual` becoming `assertTrue`, and no static check can see a mock that returns the expected value. It catches the common, mechanical half; the rest is what the tier-2 ordering rule and the review of the test commit are for. A crude check that fails the build still beats a precise rule in a README.
+
+Adapt test globs and macro patterns to the repository and keep discovery aligned with [tiers.md](tiers.md). The native patterns cover common GoogleTest/Catch2 forms, not every C/C++ framework or custom wrapper. Text counts include comments and inactive `#if` branches; they do not resolve macro expansion, build flags or test registration. Review those measurement changes separately and confirm the expected tests actually execute.
 
 **Prove it works** the same way as any other gate — break it on purpose:
 

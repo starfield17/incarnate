@@ -161,6 +161,8 @@ Working configurations, one file per language — read only the one you need:
 - `enforcement/python.md` — import-linter, strict typing, Ruff
 - `enforcement/typescript.md` — dependency-cruiser, package exports, strict typing and typed lint
 - `enforcement/csharp.md` — assembly visibility, nullable analysis, build analyzers
+- `enforcement/c.md` — opaque types, translation-unit linkage, target-scoped headers, compiler/analyzer checks
+- `enforcement/cpp.md` — access control, target-scoped headers, variant/RAII contracts, compiler/analyzer checks
 - `enforcement/go.md` — `internal/`, depguard
 - `enforcement/rust.md` — workspace crates
 - `enforcement/fallback.md` — a ~30-line import-walking test for anything else
