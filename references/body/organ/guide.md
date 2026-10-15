@@ -2,14 +2,14 @@
 
 ## Contents
 
-- [Step 0 — Decide whether to run at all](#step-0--decide-whether-to-run-at-all)
+- [Step 0 — Fast bailout and triggers](#step-0--fast-bailout-and-triggers)
 - [Where Organ sits](#where-organ-sits)
 - [The one rule that governs everything else](#the-one-rule-that-governs-everything-else)
 - [The invariant ladder](#the-invariant-ladder)
 - [The loop](#the-loop)
 - [How organs degrade](#how-organs-degrade)
 - [Budget](#budget)
-- [The artifact](#the-artifact)
+- [The artifact and code-level progressive disclosure](#the-artifact-and-code-level-progressive-disclosure)
 - [Worked case: an upload job](#worked-case-an-upload-job)
 - [Self-check before you finish](#self-check-before-you-finish)
 
@@ -17,13 +17,9 @@ The failure this prevents: an agent adds file uploads. The record gets `isUpload
 
 Nothing here crossed a module boundary, so Skeleton never saw it. Every change passed its tests, so Metabolism never objected. The design of the part itself was never anyone's job. Organ is that job: the shape of the state, data, operations and interfaces *inside* an owner.
 
-## Step 0 — Decide whether to run at all
+## Step 0 — Fast bailout and triggers
 
-Skip it, say nothing about it, and just do the work when:
-
-- The task is T1, or the code is a straight-line script with no lifecycle and no persisted data.
-- The change works inside an existing model that already holds its invariants — adding a field to a well-shaped record, a branch to an exhaustive `match`.
-- The logic is a pure function whose inputs and outputs are already precise types.
+Skip immediately when the task is T1, a straight-line script with no lifecycle or persisted data, a pure function with precise types, or an edit inside an existing model that already holds its invariants.
 
 Run it, before writing the implementation, when any of these holds:
 
@@ -32,20 +28,13 @@ Run it, before writing the implementation, when any of these holds:
 - **Repeated conditions.** The same condition on the same data is tested in two or more places.
 - **A crossing value.** A new data type is persisted, serialized, sent over a network, or read from a file or user.
 - **Repetition and partiality.** An operation can be retried, run concurrently, interrupted midway, or delivered twice.
-- **Patch-on-patch.** A bug fix's natural form is "add another `if`" at a caller. Metabolism routes this here.
+- **Patch-on-patch.** A bug fix's natural form is "add another `if`" at a caller. [Metabolism](../metabolism/guide.md) routes this here.
 
 ## Where Organ sits
 
-Skeleton decides **where** a capability lives and what may depend on what. Organ decides **what shape** the parts inside that owner have. Metabolism governs **how** they change afterwards.
+[Skeleton](../skeleton/guide.md) decides **where** a capability lives and what may depend on what. Organ decides **what shape** the parts inside that owner have. [Metabolism](../metabolism/guide.md) governs **how** they change afterwards.
 
-| Question | Mode |
-|---|---|
-| Which module owns upload, and may it import storage? | Skeleton |
-| What states can an upload be in, and what may happen in each? | Organ |
-| This fix changes upload's tests; what ordering and review applies? | Metabolism |
-| Is "upload" even the right approach, or should files be synced? | Discernment |
-
-Organ never changes ownership or dependency policy; a model that needs a new module or a new dependency edge goes to Skeleton first. Organ reshapes a public contract only through Metabolism's tier 3. When the model keeps failing for reasons a better model would not fix, the path is in question: Discernment.
+Organ never changes ownership or dependency policy; a model that needs a new module or a new dependency edge goes to Skeleton first. Organ reshapes a public contract only through Metabolism's tier 3. When the model keeps failing for reasons a better model would not fix, the path is in question: [Discernment](../../spirit/discernment/guide.md).
 
 Consume settled inputs: Done-when, `Is not`, Soul tenets, `D`/`N` entries and any Frame invariant. A tenet such as "nothing lost over well organized" is often an Organ invariant waiting to be written down.
 
@@ -77,7 +66,7 @@ Work through these in order; most tasks need only a few of them. Moves 1–7 are
 4. **One source of truth.** Every fact is stored in one place. Derived values are computed; if one must be cached, it has exactly one named place where it is invalidated.
 5. **Parse at the boundary.** Untrusted data — JSON, files, user input, other services — is turned into domain values once, at entry. The interior never re-validates and never receives raw input.
 6. **Decide failure and repetition semantics.** For each operation: which failures are expected outcomes (returned as values) and which are bugs (crash); what state remains after a failure halfway; what happens when it runs twice, concurrently, or out of order.
-7. **Shape the interface for the caller.** A caller should use it correctly from the signature and contract alone. No boolean mode parameters, no argument combinations that are invalid, no "call `init()` first". Prefer a deep interface — simple surface, substantial behavior — over a pass-through layer.
+7. **Shape the interface for progressive disclosure.** A caller should use it correctly from the signature and contract alone, without reading `internal/` implementation files. No boolean mode parameters, no argument combinations that are invalid, no "call `init()` first". Prefer a deep interface — simple surface, substantial behavior — over a pass-through layer.
 8. **Pin it.** Place each invariant on the ladder. Turn the state table into code (the transition function) and into a test that enumerates every state × event pair. Turn on the compiler or linter's exhaustiveness check so that a new state cannot be added without visiting every place that must handle it.
 
 Where a choice here is consequential and the user's to make — a failure semantic visible to users, a state the product promises — use [Design Dialogue](../../design-dialogue.md) narrowly: propose the model and its trade-off. Otherwise decide; these are implementation details inside the contract.
@@ -105,9 +94,14 @@ A fix that reshapes the model instead of adding the branch is usually smaller ov
 - **No ceremony beyond the rung you need.** Typestate generics, phantom types and builder chains are justified only when the lower rung has actually failed or the invariant is expensive to break.
 - **Do not split what is truly independent.** Two booleans that vary independently are two booleans, not four states. The test is whether some combinations are impossible.
 
-## The artifact
+## The artifact and code-level progressive disclosure
 
-The code is the artifact: the variant type, the single constructor or parser, the transition function, and the enumerating test. When the code cannot show the table at a glance, put the state table in a comment directly above the type — and nowhere else. No separate design document.
+The code is the artifact: the variant type, the single constructor or parser, the transition function, and the enumerating test. No separate design document.
+
+Structure the source file itself by **reread frequency (top-down disclosure)** so that an agent inspecting the top of the file (`head -n 80`) or reading the module's public surface sees the entire contract without scrolling through implementation plumbing:
+
+1. **Top of file (Level 1/2 contract readout):** The state table comment (when the code cannot show it at a glance), the exported variant/domain types, the boundary parser signature, and the pure transition or entry function signature with its caller-visible failure and idempotency semantics.
+2. **Bottom of file or `internal/` (Level 3 implementation):** Effect executors, private helpers, wire-format adapters, and low-level utilities.
 
 Invariants that serve a `SPEC.md` entry cite it in a comment (`// I: done is terminal ← N4`), per the lineage convention in [Soul](../../soul.md). Invariants that matter to callers belong in the public contract, as [Check policy](../skeleton/check-policy.md) describes.
 
@@ -165,7 +159,8 @@ Because `step` performs no I/O, the whole lifecycle is tested without a network;
 - Is there exactly one place where state changes, and one where untrusted data becomes a domain value?
 - Is every fact stored once, with derived values computed or invalidated in one named place?
 - For each operation, did I decide what happens on failure halfway, on retry, and on duplicate delivery?
-- Can a caller use the interface correctly without reading its implementation? Any boolean mode flags left?
+- Can a caller use the interface correctly from the top of the contract file alone, without reading `internal/` implementation details? Any boolean mode flags left?
+- Are exported variant types, state tables, and entry signatures placed at the top of the file above private helpers?
 - Will adding a new state fail a compile or a test until every handler is updated?
 - Did I add a library, framework or type-level machinery whose necessity I cannot name?
 - Did I change ownership or a dependency edge? That was Skeleton's, not mine.

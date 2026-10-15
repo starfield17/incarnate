@@ -1,8 +1,18 @@
 # Organ moves
 
-Read this at the step of the Organ loop you are on. Each move names the smell that calls for it, what to do, and how the move itself goes wrong. Language idioms are at the end; read only the one you need.
+## Contents
 
-Contents: the seven moves · enumerating tests · idioms by language.
+- [1 · Find the hidden state machine](#1--find-the-hidden-state-machine)
+- [2 · Make illegal states unrepresentable](#2--make-illegal-states-unrepresentable)
+- [3 · One source of truth](#3--one-source-of-truth)
+- [4 · Parse at the boundary](#4--parse-at-the-boundary)
+- [5 · Separate deciding from doing](#5--separate-deciding-from-doing)
+- [6 · Decide failure and repetition](#6--decide-failure-and-repetition)
+- [7 · Shape the interface for the caller](#7--shape-the-interface-for-the-caller)
+- [Enumerating tests](#enumerating-tests)
+- [Idioms by language](#idioms-by-language)
+
+Read this at the step of the Organ loop you are on. Each move names the smell that calls for it, what to do, and how the move itself goes wrong. Language idioms are at the end; read only the one you need.
 
 ## 1 · Find the hidden state machine
 
@@ -59,9 +69,9 @@ Contents: the seven moves · enumerating tests · idioms by language.
 
 ## 7 · Shape the interface for the caller
 
-**Smell:** boolean or mode parameters; arguments only valid in certain combinations; required call order (`init`, `open`, then `use`); a wrapper that forwards every call unchanged.
+**Smell:** boolean or mode parameters; arguments only valid in certain combinations; required call order (`init`, `open`, then `use`); a wrapper that forwards every call unchanged; or a file that buries its exported contract below hundreds of lines of private helpers.
 
-**Move:** split mode-switched functions; make invalid combinations unrepresentable in the parameter type; make required order structural (a constructor returns the opened thing); delete pass-through layers. Aim for interfaces that are simpler than what they hide.
+**Move:** split mode-switched functions; make invalid combinations unrepresentable in the parameter type; make required order structural (a constructor returns the opened thing); delete pass-through layers; and place the exported types, state table, and entry signatures at the top of the file above private helpers. Aim for interfaces that are simpler than what they hide.
 
 **How it goes wrong:** collapsing distinct operations into one "flexible" entry point, or hiding information the caller genuinely needs to decide (whether a call is slow, whether it can fail).
 

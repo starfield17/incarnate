@@ -1,0 +1,9 @@
+root: src
+modules:
+  training:
+    may_depend_on: [core]
+  inference:
+    may_depend_on: [core]
+  core:
+    may_depend_on: []
+internal_dir: internal      # nothing outside a module may import past this

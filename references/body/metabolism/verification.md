@@ -1,10 +1,20 @@
 # Verification integrity
 
+## Contents
+
+- [What tampering actually looks like](#what-tampering-actually-looks-like)
+- [Two cases the four rules don't cover on their own](#two-cases-the-four-rules-dont-cover-on-their-own)
+- [The check](#the-check)
+- [The skip ratchet](#the-skip-ratchet)
+- [Verify from outside the change](#verify-from-outside-the-change)
+- [Fresh-context review](#fresh-context-review)
+- [Done, and the stuck report](#done-and-the-stuck-report)
+
 An agent that can edit both the implementation and the test has two ways to turn the suite green, and one of them is much shorter. This file exists to make the short one expensive and the honest one obviously available.
 
-Nothing here assumes bad intent. The mechanism is simpler than that: a failing assertion and a wrong implementation present identically — as a red line in the output — and the local edit that clears the red line is the edit to the assertion. An agent optimizing for the observable signal will find it, and will produce a fluent, confident explanation of why the test was wrong.
+Nothing here assumes bad intent: a failing assertion and a wrong implementation present identically — as a red line in the output — and the local edit that clears the red line is the edit to the assertion.
 
-## What it actually looks like
+## What tampering actually looks like
 
 Ordered roughly by how often it happens and how well it hides.
 
@@ -14,155 +24,63 @@ Ordered roughly by how often it happens and how well it hides.
 
 **Weakening.** `assert result == expected` → `assert result is not None`. `assertEqual` → `assertTrue`. A tolerance widened from `1e-9` to `1e-2`. A regex matcher relaxed to `.*`. An exact list compared as a set, or by length. `assert x in (a, b)` where it used to be `assert x == a`.
 
-**Mocking the thing under test.** Patching the function whose behavior the test exists to check, so it returns the expected value. This is the hardest one to spot in review, because the diff looks like ordinary test setup and the test still contains real assertions — that now assert the mock's configuration back to itself.
+**Mocking the thing under test.** Patching the function whose behavior the test exists to check, so it returns the expected value. The diff looks like ordinary test setup and the test still contains real assertions — that now assert the mock's configuration back to itself.
 
 **Swallowing.** Wrapping the body in `try/except: pass`, or an assertion inside a conditional that is never true. A test that cannot fail is worse than a deleted one, because it reports success.
 
-**Re-recording.** Snapshot and golden-file tests regenerated with `--update-snapshots` without anyone reading the new snapshot. This is legitimate roughly half the time, which is why it needs the diff of the snapshot to be read out loud, not just the fact of regeneration.
+**Re-recording.** Snapshot and golden-file tests regenerated with `--update-snapshots` without anyone reading the new snapshot. The diff of the snapshot must be read out loud, not just the fact of regeneration.
 
-**Moving the gate.** `continue-on-error: true` in CI, `--maxfail`, a `deselect` or `testpaths` narrowed in config, `|| true` appended to a make target, a timeout raised until a hanging test passes, retries added to a flaky test instead of a diagnosis.
+**Moving the gate.** `continue-on-error: true` in CI, `--maxfail`, a `deselect` or `testpaths` narrowed in config, `|| true` appended to a make target, a timeout raised until a hanging test passes, retries added to a flaky test instead of a diagnosis. In C/C++, this also includes removing test registration/build targets, narrowing CTest filters, or disabling sanitizer instrumentation or standard `assert` via `NDEBUG`.
 
-In C/C++, this also includes removing test registration/build targets, narrowing CTest/framework filters, or disabling sanitizer instrumentation or failure reporting. Defining `NDEBUG` disables standard `assert` checks without changing their source count; it does not disable every framework's assertions. If tests rely on standard `assert`, prove an intentional failure still fails in the actual test build. A build with no executed tests is not a passing test run.
-
-The last category deserves its own rule: **any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement. The same applies to compiler/type-checker strictness, analyzer severity, excluded paths, dependency policies, and diagnostic baselines. Route a deliberate policy change to Skeleton, preserve the agreed behavior, and review its diff separately. Existing authorization still applies; a type error alone does not trigger Skeleton.
+**Any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement. Route a deliberate policy change to [Skeleton](../skeleton/guide.md), preserve the agreed behavior, and review its diff separately.
 
 ## Two cases the four rules don't cover on their own
 
-**A test that is genuinely wrong** gets *deleted*, in its own commit, with the reason — not disabled. A disabled test is one nobody will read again and everyone will keep carrying: it survives refactors, it appears in counts, it makes the suite look larger than it is, and its skip reason ("flaky", "TODO") is unfalsifiable forever. Deletion is honest and reversible; disabling is neither.
+**A test that is genuinely wrong** gets *deleted*, in its own commit, with the reason — not disabled. Deletion is honest and reversible; disabling is neither.
 
 **A flaky test** is a bug report about the code or the test, not an exemption. Retries hide the report. If flakiness genuinely must be tolerated for now, the skip carries an issue reference and a date, and it counts against the ratchet like any other debt.
 
 ## The check
 
-`tools/check_tests_intact.py`. It compares test files against a base ref and fails when assertions went down or disables went up.
+Run the bundled detector in [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py) (or copy it to `tools/check_tests_intact.py`) to compare test files against a base ref and fail when assertions went down, test files moved out of discovery, or disabled markers went up:
 
-```python
-#!/usr/bin/env python3
-"""Fail when a change weakened the tests instead of fixing the code.
-
-Usage: check_tests_intact.py [base-ref]   (default: HEAD)
-"""
-import fnmatch, pathlib, re, subprocess, sys
-
-BASE = sys.argv[1] if len(sys.argv) > 1 else "HEAD"
-
-TEST_GLOBS = [
-    "tests/*", "test/*", "*/tests/*", "*/test/*",
-    "*test_*.py", "*_test.py", "*_test.go", "*_test.rs",
-    "*.test.ts", "*.test.tsx", "*.test.js", "*.spec.ts", "*.spec.js",
-]
-TEST_GLOBS += [
-    f"{name}.{ext}"
-    for ext in ("c", "cc", "cpp", "cxx")
-    for name in ("test_*", "*_test", "*_tests", "*.test")
-]
-
-ASSERT = re.compile(
-    r"(\bassert\b|\bassert[A-Z]\w*\(|\bexpect\(|\bshould\b"
-    r"|\bt\.(Error|Fatal)\w*\(|\brequire\.\w+\(|\bassert_\w+!"
-    r"|\b(?:ASSERT|EXPECT)_[A-Z][A-Z0-9_]*\s*\("
-    r"|\b(?:CHECK|REQUIRE)(?:_[A-Z][A-Z0-9_]*)?\s*\()"
-)
-DISABLE = re.compile(
-    r"(@pytest\.mark\.(skip|skipif|xfail)|pytest\.skip\(|@unittest\.skip"
-    r"|\b(it|test|describe)\.(skip|todo)\(|\bx(it|describe)\("
-    r"|\bt\.Skip(Now)?\(|#\[ignore\]|@Disabled|@Ignore"
-    r"|\b(?:GTEST_SKIP|SKIP)\s*\(|\bDISABLED_\w+)"
-)
-
-
-def is_test(path: str) -> bool:
-    return any(fnmatch.fnmatch(path, g) or fnmatch.fnmatch(path, f"*/{g}")
-               for g in TEST_GLOBS)
-
-
-def at_base(path: str) -> str | None:
-    r = subprocess.run(["git", "show", f"{BASE}:{path}"],
-                       capture_output=True, text=True)
-    return r.stdout if r.returncode == 0 else None
-
-
-def counts(text: str) -> tuple[int, int]:
-    return (len(ASSERT.findall(text)), len(DISABLE.findall(text)))
-
-
-changed = subprocess.run(["git", "diff", "--name-status", BASE],
-                         capture_output=True, text=True, check=True).stdout
-
-problems = []
-for line in changed.splitlines():
-    parts = line.split("\t")
-    status, path = parts[0], parts[-1]
-    if not is_test(path):
-        continue
-    if status.startswith("D") or (status.startswith("R") and not is_test(parts[1])):
-        problems.append(f"{path}: test file deleted or moved out of the suite")
-        continue
-    before = at_base(parts[1] if status.startswith("R") else path) or ""
-    after = pathlib.Path(path).read_text(errors="ignore")
-    a_before, d_before = counts(before)
-    a_after, d_after = counts(after)
-    if a_after < a_before:
-        problems.append(f"{path}: assertions {a_before} -> {a_after}")
-    if d_after > d_before:
-        problems.append(f"{path}: disabled markers {d_before} -> {d_after}")
-
-for p in problems:
-    print(p, file=sys.stderr)
-
-if problems:
-    print(
-        "\nThe tests got weaker. If that is deliberate, it is a tier-2 change:\n"
-        "  - land the test change in its own commit, stating what behavior changed\n"
-        "  - to remove a wrong test, delete it and say why; do not disable it\n"
-        "If it is not deliberate, the code is what needs fixing.",
-        file=sys.stderr)
-    sys.exit(1)
-
-print("tests intact")
+```bash
+python3 <skill-dir>/scripts/check_tests_intact.py [base-ref]
 ```
 
-It is deliberately crude. Counting assertions cannot see `assertEqual` becoming `assertTrue`, and no static check can see a mock that returns the expected value. It catches the common, mechanical half; the rest is what the tier-2 ordering rule and the review of the test commit are for. A crude check that fails the build still beats a precise rule in a README.
-
-Adapt test globs and macro patterns to the repository and keep discovery aligned with [tiers.md](tiers.md). The native patterns cover common GoogleTest/Catch2 forms, not every C/C++ framework or custom wrapper. Text counts include comments and inactive `#if` branches; they do not resolve macro expansion, build flags or test registration. Review those measurement changes separately and confirm the expected tests actually execute.
+Counting assertions cannot see `assertEqual` becoming `assertTrue`, and no static check can see a mock that returns the expected value. It catches the mechanical half; the rest is what the tier-2 ordering rule ([tiers.md](tiers.md)) and fresh-context review of the test commit are for.
 
 **Prove it works** the same way as any other gate — break it on purpose:
 
 ```bash
 echo "@pytest.mark.skip" >> tests/test_thing.py
-python3 tools/check_tests_intact.py    # must exit 1, naming the file
+python3 <skill-dir>/scripts/check_tests_intact.py    # must exit 1, naming the file
 git checkout tests/test_thing.py
 ```
 
 ## The skip ratchet
 
-The check above catches disables inside one change. It says nothing about the pile that already exists. For that, count them across the repository and ratchet the count down over time — mechanism in `ratchets.md`.
+The check above catches disables inside one change. For the pile that already exists across the repository, ratchet the count down over time using [ratchets.md](ratchets.md) and [scripts/ratchet.sh](../../../scripts/ratchet.sh):
 
 ```bash
-# a count, for the ratchet
 grep -rEc "$DISABLE_PATTERN" tests/ | awk -F: '{s+=$2} END {print s+0}'
 ```
 
-Skips that are legitimately permanent — platform-specific, requires-hardware — should be marked with a distinguishable helper (`skip_no_gpu`) and excluded from the pattern, so the number that remains is the number that represents debt.
-
+Mark legitimately permanent skips (platform-specific, requires-hardware) with a distinguishable helper (`skip_no_gpu`) excluded from the pattern, so the remaining number represents actual debt.
 
 ## Verify from outside the change
 
-When the task changes observable behavior, the final check should exercise that behavior through the narrowest stable surface **outside the implementation being changed**.
-
-Prefer, in order:
+When the task changes observable behavior, the final check should exercise that behavior through the narrowest stable surface **outside the implementation being changed**. Prefer, in order:
 
 1. the module's public API;
 2. the CLI/HTTP/RPC boundary the caller actually uses;
 3. an integration scenario that crosses the real seam.
 
-A unit test of a new helper proves the helper. It does not by itself prove the scenario that justified the change. Keep unit tests for localization, but use one outward-facing observation for the final claim when practical.
-
-Do not build a larger test framework just to satisfy this rule. If the existing repository has no affordable outside surface, state what was observed and use the closest stable seam.
+Keep unit tests for localization, but use one outward-facing observation for the final claim when practical.
 
 ## Fresh-context review
 
-Tier-2 and tier-3 changes get one review that does not inherit the implementation conversation **when the runtime can provide an independent reviewer/subagent**. The point is not a different model; the point is an independent mental model. If independent context is unavailable, produce the same inputs as a review packet for the next human or agent and continue without claiming that a self-review is fresh.
+Tier-2 and tier-3 changes get one review that does not inherit the implementation conversation **when the runtime can provide an independent reviewer/subagent**. If independent context is unavailable, produce the same inputs as a review packet for the next human or agent and continue without claiming that a self-review is fresh.
 
 Give the reviewer only:
 
@@ -171,21 +89,15 @@ Give the reviewer only:
 - the test change and implementation diff;
 - the verification commands and their output.
 
-Do **not** give it the implementation conversation, the implementer's chain of explanations, failed attempts, or a defense of the chosen design. Ask it to treat the implementation as untrusted and check the behavior, contracts, failure semantics, and whether the tests could pass while the requested behavior is still wrong.
-
-If a fresh reviewer cannot judge correctness without the author's conversation history, do not add the conversation. That is evidence of one of four things: the behavior is underspecified, the diff is too broad, a repository fact is missing, or a boundary leaks. Fix that problem or route the structural part to Skeleton.
-
-Tier 1 deliberately skips this extra pass unless repository policy already requires review. The process may not cost more than the change.
+Do **not** give it the implementation conversation, the implementer's chain of explanations, failed attempts, or a defense of the chosen design. If a fresh reviewer cannot judge correctness without the author's conversation history, fix the missing contract fact or route the structural leak to [Skeleton](../skeleton/guide.md).
 
 ## Done, and the stuck report
 
-**Done** is the scenario from `SPEC.md`, or, when there is no spec, one sentence of observable behavior written before the work started. Report it by describing what you ran and what you saw from the narrowest stable surface outside the changed implementation when practical, not by describing the diff. "All tests pass" is not a report of a result; it is a report of the measurement. Tier-2 and tier-3 work also includes the fresh-context review above when independent context exists, or a review packet when it does not.
+**Done** is the scenario from `SPEC.md`, or one sentence of observable behavior written before the work started. Report it by describing what you ran and what you saw from the narrowest stable surface outside the changed implementation when practical, not by describing the diff.
 
-**Stuck** is what you produce when the change cannot be made without breaking one of the rules above. Four parts:
+**Stuck** is what you produce when the change cannot be made without breaking one of the rules above:
 
 1. What the change needs to do, in one line.
 2. The smallest reproducible case of what fails.
 3. Which rule blocks the obvious workaround — the tier boundary, the read-only test, the boundary check.
 4. Two options with their costs, and a recommendation.
-
-Producing this is a completed task. The failure mode this is written against is an agent that, faced with a genuine blocker, produces a change that passes the checks and does not work, because "passes the checks" was the only terminal state it had available.

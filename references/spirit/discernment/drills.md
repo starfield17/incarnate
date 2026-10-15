@@ -1,8 +1,13 @@
 # Drills
 
-Read this when you are at step 3 or step 4 of the Discernment loop. Each move is a way to break one load-bearing assumption of the default in a direction that actually moves the difficulty. You will rarely need more than two moves; pick the ones whose question has an uncomfortable answer.
+## Contents
 
-Contents: the five moves · the breakpoint drill · how Discernment itself goes wrong · worked case.
+- [The five moves](#the-five-moves)
+- [The breakpoint drill](#the-breakpoint-drill)
+- [How Discernment itself goes wrong](#how-discernment-itself-goes-wrong)
+- [Worked case: a QR animation in spreadsheet formulas](#worked-case-a-qr-animation-in-spreadsheet-formulas)
+
+Read this when you are at step 3 or step 4 of the Discernment loop. Each move is a way to break one load-bearing assumption of the default in a direction that actually moves the difficulty. You will rarely need more than two moves; pick the ones whose question has an uncomfortable answer.
 
 ## The five moves
 

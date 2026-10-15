@@ -15,44 +15,10 @@ Check the commits: sweeping edits, shared test fixtures, and contract migrations
 can create co-change without shared ownership. This supplies evidence for the
 three-changes test rather than automatically deciding the boundary.
 
-`tools/cochange.py`:
+Run the bundled co-change detector directly (without copying it into the repository unless needed):
 
-```python
-#!/usr/bin/env python3
-"""Which files keep changing together? Run inside a git repository."""
-import subprocess, itertools, collections, re, sys
-
-WINDOW = sys.argv[1] if len(sys.argv) > 1 else "12 months ago"
-MAX_FILES = 30            # skip sweeping refactors and reformat commits
-
-log = subprocess.run(
-    ["git", "log", "--format=%H", "--name-only", f"--since={WINDOW}"],
-    capture_output=True, text=True, check=True).stdout
-
-commits, cur = [], []
-for line in log.splitlines():
-    if not line.strip():
-        continue
-    if re.fullmatch(r"[0-9a-f]{40}", line):
-        if cur:
-            commits.append(cur)
-        cur = []
-    else:
-        cur.append(line)
-if cur:
-    commits.append(cur)
-
-pairs = collections.Counter()
-for files in commits:
-    files = sorted(set(files))
-    if len(files) > MAX_FILES:
-        continue
-    for a, b in itertools.combinations(files, 2):
-        pairs[(a, b)] += 1
-
-print(f"{len(commits)} commits since {WINDOW}\n")
-for (a, b), n in pairs.most_common(40):
-    print(f"{n:4}  {a}\n      {b}\n")
+```bash
+python3 <skill-dir>/scripts/cochange.py "12 months ago"
 ```
 
 Read the output for two things:
@@ -61,9 +27,6 @@ Read the output for two things:
   wrong place, or those two files should be one.
 - **Pairs in the same directory that never co-change.** That directory is two
   things wearing one name — a candidate to split.
-
-Aggregating by directory instead of by file makes the picture clearer on large
-repositories; change the `combinations` input to the parent directories.
 
 ## 2. Declare the boundary before moving anything
 

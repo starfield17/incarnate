@@ -2,15 +2,13 @@
 
 ## Contents
 
-- [Step 0 — Decide whether to run at all](#step-0--decide-whether-to-run-at-all)
-- [Architecture-transition triggers](#architecture-transition-triggers)
-- [Consume settled intent and path](#consume-settled-intent-and-path)
+- [Step 0 — Fast bailout and architecture triggers](#step-0--fast-bailout-and-architecture-triggers)
 - [The one rule that governs everything else](#the-one-rule-that-governs-everything-else)
 - [Where boundaries go](#where-boundaries-go)
 - [Make the local path discoverable](#make-the-local-path-discoverable)
 - [Concept boundaries](#concept-boundaries)
 - [How much structure](#how-much-structure)
-- [The artifact](#the-artifact)
+- [The artifact and progressive instruction hierarchy](#the-artifact-and-progressive-instruction-hierarchy)
 - [Enforcement](#enforcement)
 - [Existing repositories](#existing-repositories)
 - [Self-check before you finish](#self-check-before-you-finish)
@@ -19,20 +17,11 @@ The failure this prevents: an agent is asked to add one field to the export form
 
 None of that is a reasoning failure. The repository made the wrong change easy to make and the right one hard to find. Skeleton changes the repository, not the agent.
 
-## Step 0 — Decide whether to run at all
+## Step 0 — Fast bailout and architecture triggers
 
-Skip it, say nothing about it, and just do the work when:
+Skip immediately when the project is under roughly ten source files and needs no ownership split, when there is no code yet (that is [Will](../../spirit/will/guide.md)), or when the requested feature/fix fits existing boundaries and check policy (that is [Metabolism](../metabolism/guide.md)).
 
-- The project is under roughly ten source files and needs no ownership work. A requested check-policy setup can still run without adding directories.
-- The user asked for a specific feature or fix **and it fits the existing boundaries and check policy**. Ordinary implementation belongs to Metabolism; boundary work is not a prerequisite for typing.
-- There is no repository yet and no code — the question is what to build. That is Will.
-- Boundaries and the applicable check policy already exist and are enforced, and the complaint is about something else.
-
-Run it when a change that should be local isn't, or when the change itself alters the structure that future work will inherit. Mature repositories re-enter Skeleton whenever architecture transitions; they do not graduate from it permanently.
-
-## Architecture-transition triggers
-
-A feature can be ordinary work and still contain a structural event. Run Skeleton **before implementing the structural part** when any of these is true:
+Run Skeleton **before implementing the structural part** when any of these holds:
 
 - a module is created, deleted, split, or merged;
 - responsibility for a capability moves from one module to another;
@@ -42,24 +31,16 @@ A feature can be ordinary work and still contain a structural event. Run Skeleto
 - the same module appears repeatedly in `FRICTION.md`, especially for different constraints;
 - an ordinary change requires coupling to a neighbor's internals, or repeated undocumented internal knowledge; reading those internals to diagnose a specific failure alone is not a trigger.
 
-Do **not** run Skeleton merely because a feature is new. A new behavior inside an existing owner is Metabolism; a new lifecycle, data model or interface shape inside an existing owner is Organ. The trigger is a change to ownership, dependency shape, or check policy, not novelty.
-
-The normal lifecycle is therefore not `Skeleton → Metabolism` once. It is:
+Do **not** run Skeleton merely because a feature is new. A new behavior inside an existing owner is Metabolism; a new lifecycle, data model, or interface shape inside an existing owner is [Organ](../organ/guide.md).
 
 ```text
 Skeleton → Metabolism → Metabolism → Skeleton → Metabolism → ...
              local work       architecture transition
 ```
 
-Discernment can enter at any point in that line. It runs when the solution path — not the boundaries — is what is in question. It hands back a frame invariant. If that invariant is about where code may live ("every formula is emitted from `ir/`"), it is a boundary rule, and it gets enforced here like any other: in the dependency policy, by the one command, after watching it fail once. The check config carries the invariant's ID (`# F1`) so that it can be traced back and retired with it.
+Consume the existing completion scenario, non-goals, decision reasons, and any Frame invariant from [Discernment](../../spirit/discernment/guide.md). When a new boundary choice exposes a consequential trade-off, use [Design Dialogue](../../design-dialogue.md) narrowly.
 
-**Budget: at most one new level of structure and one public check command.** Reuse the existing check entry point to compose necessary tools; do not create a separate workflow for every diagnostic. If the plan involves moving most of the files, it is the wrong plan — read `retrofit.md`.
-
-## Consume settled intent and path
-
-Use the existing completion scenario, non-goals, decision reasons, and any Frame invariant as inputs. Make cheap, reversible structural details within those constraints yourself; do not repeat Will's intent discussion.
-
-When a new boundary choice exposes a consequential trade-off, use [Design Dialogue](../../design-dialogue.md) narrowly: propose the boundary and its cost for comment. Return to Will for a newly exposed goal/scope decision or to Discernment when evidence calls the solution path into question. Carry the concrete blocker and preserve unrelated decisions. Once resolved, return here for the executable boundary work.
+**Budget: at most one new level of structure and one public check command.** Reuse the existing check entry point to compose necessary tools; do not create a separate workflow for every diagnostic. If the plan involves moving most of the files, it is the wrong plan — read [retrofit.md](retrofit.md).
 
 ## The one rule that governs everything else
 
@@ -78,8 +59,6 @@ Two tests help decide which one you're holding:
 
 Deleting opinions is not tidiness. A capable model already holds them, so they carry no information — and they sit next to the facts, which the model *cannot* recover on its own, competing for the same attention. A repository manual that opens with three paragraphs of sound general advice has taught the agent that the file is skippable, and the agent is right.
 
-This rule is also why this skill contains almost no design advice. Apply it to anything you are about to add here, too.
-
 ## Where boundaries go
 
 The common mistake is cutting by **kind of code** instead of by **reason to change**. `controllers/ services/ repositories/ models/` is a filing system, not a set of boundaries: nearly every feature touches all four, so the agent must load all four, and the boundary protects nothing while costing four directories of navigation.
@@ -90,12 +69,12 @@ Cut where change stops propagating. Two tests for a proposed boundary:
 
 > **The fresh-context test.** Can a fresh agent locate and verify a representative local change using applicable instructions, the task entry/implementation/tests, and the dependency contracts it actually uses? Do not require reading the entire module. If ordinary modification repeatedly needs undocumented neighbor internals or conversation history, fix the boundary or missing fact. Cross-module diagnosis may still inspect implementations.
 
-Use git co-change history as evidence for the first test, not proof of ownership: broad commits and coordinated contract migrations also co-change. `retrofit.md` has a script. For the second test, try one representative local task and identify unnecessary reads and their causes; do not add a token quota or mandatory reading log.
+Use git co-change history as evidence for the first test, not proof of ownership: broad commits and coordinated contract migrations also co-change. [retrofit.md](retrofit.md) uses [scripts/cochange.py](../../../scripts/cochange.py). For the second test, try one representative local task and identify unnecessary reads and their causes; do not add a token quota or mandatory reading log.
 
 A boundary is not a folder name. It consists of:
 
 - a directory owning one capability;
-- a public surface — one file or package that names everything exported;
+- a public surface — one file or package that names everything exported and discloses caller semantics at the top;
 - an internal region nothing outside may import;
 - its tests, adjacent;
 - a declared list of what it may depend on.
@@ -106,13 +85,13 @@ Only the last two make it real. The first three are naming conventions until som
 
 Map capability owners to concrete entry/contract paths and verification commands. Keep same-change implementation and tests easy to locate within an owner; a capability module can contain several task-sized slices without creating a directory for each tiny feature. Do not impose a new directory layout on a repository whose navigation already works.
 
-Use [Context navigation](../../context-navigation.md) for the reading protocol and worked examples. Use [Directed graph map](graph-map.md) when adding a module-level dependency overview or task queries. Root instructions carry navigation facts and actual query entry points; generated symbols/edges stay in tools. Start with imports/references, distinguish allowed from observed edges, and expose unresolved or stale results. A whole-repository diagram or custom indexer is not a required artifact.
+Use [Context navigation](../../context-navigation.md) for the reading protocol and worked examples. Use [Directed graph map](graph-map.md) when adding a module-level dependency overview or task queries. Root instructions carry navigation facts and actual query entry points; generated symbols/edges stay in tools.
 
 ## Concept boundaries
 
 A change can be clean at every module boundary and still be wrong because it turns the project into a different product: a local compressor becoming a cloud platform, a focused library becoming a framework. That boundary is not a module rule and does not belong in `AGENTS.md` as advice. It is the `Is not` line of the project's Soul block in `SPEC.md` (see [Soul](../../soul.md)).
 
-Before a structural change that adds a capability, read `Is` / `Is not`. If the change moves the project toward an `Is not`, stop structural work and go to Will — or, if the user is clearly asking for a different product, propose the Soul amendment. If there is no Soul block, there is no concept boundary to enforce; do not invent one.
+Before a structural change that adds a capability, read `Is` / `Is not`. If the change moves the project toward an `Is not`, stop structural work and go to [Will](../../spirit/will/guide.md) — or, if the user is clearly asking for a different product, propose the Soul amendment. If there is no Soul block, there is no concept boundary to enforce; do not invent one.
 
 ## How much structure
 
@@ -120,7 +99,7 @@ You must be able to name the event that pushed you up a level. "It might grow" i
 
 | Level | Shape | Event that justifies moving up |
 |---|---|---|
-| **L0** | flat `src/` + `tests/` | One file does two jobs that change on different schedules |
+| **L0** | flat `src/` + `tests/` | One file does two jobs that change on different schedules, or forces an agent to load unrelated implementation details just to read the public contract |
 | **L1** | `modules/` by capability, public surface each | Two capabilities with different dependencies or lifecycles |
 | **L2** | ports at the edges | A second implementation exists now, or the dependency is external, unstable, or hard to test |
 | **L3** | domain model inside one module | Real invariants, state transitions, policies — not CRUD |
@@ -128,60 +107,63 @@ You must be able to name the event that pushed you up a level. "It might grow" i
 
 Never skip a level in anticipation. Moving up late costs one refactor; moving up early costs a tax on every change forever, and the refactor anyway when the guess turns out wrong.
 
-L3 and L4 apply to *one module at a time*. A repository is usually L1 with one module at L2 and nothing at L3. Skeleton decides that a module has earned a domain model; what that model's states, values and transitions look like is Organ's work.
+L3 and L4 apply to *one module at a time*. Skeleton decides that a module has earned a domain model; what that model's states, values and transitions look like is [Organ](../organ/guide.md)'s work.
 
-## The artifact
+## The artifact and progressive instruction hierarchy
 
-Update these existing artifacts; create only what the task needs:
+Structure repository instructions so an agent loads only the rules that apply to the files it touches:
 
-1. **Root `AGENTS.md`** — the owner/entry map and actual commands. Facts only, one screen. Template in `templates/ROOT_AGENTS.md`.
-2. **Module `AGENTS.md`** — only for modules a newcomer would get wrong. Template in `templates/MODULE_AGENTS.md`.
-3. **One command** that fails on a boundary violation.
-4. **The dependency and check policy**, in machine-readable config. Put strictness, checked scope, and narrow exceptions there; [Check policy](check-policy.md) defines the handoff.
+| Tier | File | When it loads & compaction behavior | What belongs in it |
+|---|---|---|---|
+| **1 · Root map** | Root `AGENTS.md` / `CLAUDE.md` ([template](templates/ROOT_AGENTS.md)) | Loaded at every session start; re-injected from disk after context compaction | Commands, repo-wide enforced policy, and the module owner/entry map. One screen (<200 lines), facts only |
+| **2 · Module scope** | `modules/<name>/AGENTS.md` ([template](templates/MODULE_AGENTS.md)) | Loaded on demand when reading or editing files in that subdirectory; summarized on compaction | Only for modules a newcomer would get wrong: local verify command, non-obvious entry/contract path, caller-visible invariants |
+| **3 · File-pattern scope** | `.claude/rules/<topic>.md` with `paths:` YAML frontmatter ([template](templates/PATH_RULE.md)) | Loaded on demand when reading or editing files matching the `paths:` globs | Cross-cutting rules tied to specific file types (`migrations/**`, `**/*.test.ts`, `**/openapi.yaml`) that would otherwise bloat root `AGENTS.md` |
 
-Order both instruction files by **reread frequency**, not by narrative. Commands and hard rules at the top — they get read every session. Rationale and history at the bottom, or nowhere.
+Order every instruction file by **reread frequency**, not by narrative. Commands and hard rules sit at the top; rationale and history sit at the bottom, or in block HTML comments (`<!-- maintainer note -->`), which are stripped before entering the agent's context window.
 
-**Definition of done:** use a disposable fixture or save and restore only your probe edits; introduce a forbidden import, run the command, observe the named failure, then confirm an allowed import passes. For a check-policy change, also prove a representative type/async error is caught and ordinary valid code passes. Never use whole-file checkout to remove a probe from a file with user changes. A check that has never failed is not known to work — a misconfigured path glob silently passes everything, and that is the most common outcome of adding architecture tests.
+Also establish:
+
+- **One command** that fails on a boundary violation.
+- **The dependency and check policy**, in machine-readable config. Put strictness, checked scope, and narrow exceptions there; [Check policy](check-policy.md) defines the handoff.
+
+**Definition of done:** use a disposable fixture or save and restore only your probe edits; introduce a forbidden import, run the command, observe the named failure, then confirm an allowed import passes. For a check-policy change, also prove a representative type/async error is caught and ordinary valid code passes. Never use whole-file checkout to remove a probe from a file with user changes.
 
 ## Enforcement
 
 Prose enforces nothing. Pick the cheapest mechanism that fails the build:
 
-1. **The language.** Go's `internal/`, Rust's crate graph and `pub(crate)`, package-private visibility. Compiler-enforced under the configured build; manifest, visibility, and feature changes remain reviewable policy changes.
+1. **The language.** Go's `internal/`, Rust's crate graph and `pub(crate)`, package-private visibility.
 2. **Build or lint config.** import-linter, dependency-cruiser, depguard.
 3. **A test that inspects the source.** When nothing above fits.
 4. Prose. Not an option.
 
-A frame invariant from Discernment is enforced the same way. It must not become a second, parallel mechanism: if it can be expressed as a forbidden import or a forbidden location, it belongs in the existing boundary check.
-
-Prefer 1 over 2 harder than feels natural. A large share of the boundaries people reach for architecture tests to protect could just be a directory the language already refuses to let you cross.
+A frame invariant from Discernment is enforced the same way: if it can be expressed as a forbidden import or a forbidden location, it belongs in the existing boundary check.
 
 Working configurations, one file per language — read only the one you need:
 
-- `enforcement/python.md` — import-linter, strict typing, Ruff
-- `enforcement/typescript.md` — dependency-cruiser, package exports, strict typing and typed lint
-- `enforcement/csharp.md` — assembly visibility, nullable analysis, build analyzers
-- `enforcement/c.md` — opaque types, translation-unit linkage, target-scoped headers, compiler/analyzer checks
-- `enforcement/cpp.md` — access control, target-scoped headers, variant/RAII contracts, compiler/analyzer checks
-- `enforcement/go.md` — `internal/`, depguard
-- `enforcement/rust.md` — workspace crates
-- `enforcement/fallback.md` — a ~30-line import-walking test for anything else
+- [enforcement/python.md](enforcement/python.md) — import-linter, strict typing, Ruff
+- [enforcement/typescript.md](enforcement/typescript.md) — dependency-cruiser, package exports, strict typing and typed lint
+- [enforcement/csharp.md](enforcement/csharp.md) — assembly visibility, nullable analysis, build analyzers
+- [enforcement/c.md](enforcement/c.md) — opaque types, translation-unit linkage, target-scoped headers, compiler/analyzer checks
+- [enforcement/cpp.md](enforcement/cpp.md) — access control, target-scoped headers, variant/RAII contracts, compiler/analyzer checks
+- [enforcement/go.md](enforcement/go.md) — `internal/`, depguard
+- [enforcement/rust.md](enforcement/rust.md) — workspace crates
+- [enforcement/fallback.md](enforcement/fallback.md) — import-walking test via [scripts/check_boundaries.py](../../../scripts/check_boundaries.py) for anything else
 
 ## Existing repositories
 
-Do not rewrite. Read `retrofit.md`. The short version: declare the boundary you want, record existing violations by stable identity, and fail on any **new violation**, even when an old one was fixed. That converts a six-month migration into something that starts protecting you this afternoon, and it lets an agent do the cleanup incrementally without a flag day.
+Do not rewrite. Read [retrofit.md](retrofit.md). Declare the boundary you want, record existing violations by stable identity, and fail on any **new violation**, even when an old one was fixed.
 
 ## Self-check before you finish
 
 - Did I write anything that would be equally true in someone else's repository? Delete it.
+- Did I push module-specific or file-pattern rules into on-demand files (`modules/<name>/AGENTS.md` or `.claude/rules/*.md` with `paths:`) instead of bloating root `AGENTS.md`?
 - Is there a rule stated in prose that no command checks? Either make it executable or label a necessary repository-specific review limitation and its owner.
 - Did the check reject the intended violation and accept a valid case, without discarding existing edits?
 - Do checked paths include public surfaces and relevant tests, and do CI failures block completion?
 - Are diagnostic suppressions narrow, justified, and covered by an alternative observation?
 - Did I add structure without being able to name the event that required it?
 - Could a fresh agent locate a task entry, necessary contract/implementation/tests, and verification without preloading the whole module?
-- Did ordinary changes repeatedly depend on undocumented neighbor internals or prior conversation history? Fix the boundary/fact; do not mistake a one-off diagnostic read for this failure.
-- If graph navigation exists, are edge directions, evidence, freshness, truncation, and unresolved relationships visible, with allowed and observed edges separate?
 - Does every directory have an owner and a reason to change, or did a `shared/` appear because two things looked alike?
 - Did a structural change move the project toward a Soul `Is not` without going through Will?
 - Did I design the inside of a module (states, data shapes) here instead of leaving it to Organ?

@@ -1,5 +1,15 @@
 # Entropy
 
+## Contents
+
+- [The four things to look for](#the-four-things-to-look-for)
+- [Where the caller graph lies](#where-the-caller-graph-lies)
+- [The sweep](#the-sweep)
+- [Detectors](#detectors)
+- [Rule retirement](#rule-retirement)
+- [The ratchet](#the-ratchet)
+- [What not to delete](#what-not-to-delete)
+
 The dominant long-run failure of an agent-maintained repository is not bad architecture. It is accumulation: three overlapping helpers, an interface with one implementation, a compatibility shim whose old path lost its last caller a year ago, a feature flag that has been on everywhere since it was added.
 
 The asymmetry that causes it is structural, not a defect of any particular model. **Adding is local and provably safe: the new function has no callers, so it cannot break anything. Removing requires proving a global negative.** Under any pressure at all, an agent chooses the local move — and so does a human, which is why this is the oldest problem in the field and not a new one.
@@ -60,7 +70,7 @@ deptry .                              # declared dependencies nobody imports
 ```bash
 npx knip                              # unused files, exports, deps — the best of these
 npx ts-prune                          # unused exports only
-npx depcruise --config .dependency-cruiser.js --output-type err src   # no-orphans rule
+npx depcruise --config .dependency-cruiser.cjs --output-type err src   # no-orphans rule
 ```
 
 **Go**
@@ -94,11 +104,11 @@ A file untouched for two years is not automatically dead — it may be stable, w
 
 ## Rule retirement
 
-Code is not the only thing that accumulates. Prohibitions, boundary rules, ratchets, diagnostic exceptions, frame invariants and `AGENTS.md` lines are all added for a reason, and nothing ordinary ever removes them when the reason goes away. The result is legalism: a repository whose checks are all obeyed and partly meaningless, where an agent spends effort satisfying rules that protect nothing — and learns that rules are arbitrary.
+Code is not the only thing that accumulates. Prohibitions, boundary rules, ratchets, diagnostic exceptions, frame invariants, `.claude/rules/*.md` files, and `AGENTS.md` lines are all added for a reason, and nothing ordinary ever removes them when the reason goes away. The result is legalism: a repository whose checks are all obeyed and partly meaningless, where an agent spends effort satisfying rules that protect nothing — and learns that rules are arbitrary.
 
 Lineage makes this tractable (see [Soul](../../soul.md)). A check that serves a `SPEC.md` entry cites its ID, so:
 
-- **When an entry is lifted or amended**, `rg '\bN3\b'` finds every check, test, config rule and comment that existed for it. Retire or revise them in the same change as the amendment, or immediately after in their own commit. A rule loosened in `SPEC.md` while its check still enforces the old version is the worst available state — the same failure `friction.md` warns about.
+- **When an entry is lifted or amended**, `rg '\bN3\b'` finds every check, test, config rule and comment that existed for it. Retire or revise them in the same change as the amendment, or immediately after in their own commit. A rule loosened in `SPEC.md` while its check still enforces the old version is the worst available state — the same failure [friction.md](friction.md) warns about.
 - **During a sweep**, pick checks that cite IDs no longer in `SPEC.md`. Those are ritual: the reason is gone, the check remains. They are free deletions once you confirm no other entry depends on them.
 - **Checks with no citation** are not automatically ritual — many protect local invariants or come from the repository's history. Leave them unless a triaged friction entry names them.
 
@@ -106,7 +116,7 @@ Retiring a check is a change to the measurement: tier 2, its own commit, the rea
 
 ## The ratchet
 
-Pick one number that represents accumulation and ratchet it: the count of `knip` findings, `vulture` hits, or `deadcode` results. Mechanism in `ratchets.md`.
+Pick one number that represents accumulation and ratchet it: the count of `knip` findings, `vulture` hits, or `deadcode` results. Mechanism in [ratchets.md](ratchets.md).
 
 Ratchet one number, not three. Three numbers going in three directions produce a dashboard, and a dashboard produces nothing.
 

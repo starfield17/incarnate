@@ -1,0 +1,38 @@
+# Module roots — adding/removing a first-level child is tier 4.
+module-root src/modules
+
+# Tier 4 — architecture policy itself.
+structure  .importlinter
+structure  .dependency-cruiser.cjs
+structure  tools/boundaries.yaml
+structure  cmake/CheckPolicy.cmake
+structure  .clang-tidy
+
+# Tier 3 — contract. Someone outside this module or repository process depends on it.
+contract   src/modules/*/index.ts
+contract   src/modules/*/public.py
+contract   src/modules/*/include/**
+contract   src/modules/*/exports.map
+contract   **/openapi.yaml
+contract   **/*.proto
+contract   migrations/**
+contract   **/schema.sql
+contract   src/api/**
+contract   Cargo.toml
+contract   **/Cargo.toml
+contract   go.mod
+contract   **/go.mod
+contract   package.json
+contract   pyproject.toml
+
+# Tier 2 — the measurement itself.
+test       tests/**
+test       **/test_*.py
+test       **/*_test.go
+test       **/*.test.ts
+test       **/*.spec.ts
+test       **/*_test.c
+test       **/*_test.cc
+test       **/*_test.cpp
+test       **/*_test.cxx
+test       cmake/TestRegistration.cmake

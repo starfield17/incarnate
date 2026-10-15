@@ -1,6 +1,14 @@
 # TypeScript
 
-Contents: [Package exports](#level-1-package-exports), [dependency-cruiser](#level-2-dependency-cruiser), [gate](#wire-it-up), [probes](#proving-it-works), [strict typing](#strict-typing), [typed lint](#typed-lint).
+## Contents
+
+- [Level 1: package `exports`](#level-1-package-exports)
+- [Level 2: dependency-cruiser](#level-2-dependency-cruiser)
+- [Wire it up](#wire-it-up)
+- [Proving it works](#proving-it-works)
+- [Not worth it](#not-worth-it)
+- [Strict typing](#strict-typing)
+- [Typed lint](#typed-lint)
 
 Use package exports for package-name imports and dependency-cruiser for resolved source boundaries. Add strict typing and typed lint through the same check entry point. Package exports alone do not block relative filesystem imports or aliases.
 
