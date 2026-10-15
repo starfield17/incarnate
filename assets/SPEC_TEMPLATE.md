@@ -19,14 +19,15 @@ Open:      <remaining assumptions or experiments; omit if none>
      to "Found · Not doing" and keep going. Do not implement it.
 
 ## Frame
-(only if Discernment ran — keep pinned F-entries and Oracle; trim comparative prose once enforced)
+(only if Discernment ran — record F-entries with checks and the Oracle; comparative prose is scaffolding)
 
 ## Prior art
 - Checked <A>, <B> — not used because <one line>
 - Reusing: <library or project>
 
 ## Found · Not doing
-(during implementation, append here without changing the spec above)
+(during implementation, append here without changing the spec above;
+ an authorized Will re-entry may revise only affected decisions)
 
 ## Amendments
 (one line per change to Soul or Spirit: date · ID · old → new · reason · affected IDs)

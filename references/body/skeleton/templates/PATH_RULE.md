@@ -10,8 +10,9 @@ paths:
 
 ---
 
-Create a path-scoped rule (`.claude/rules/<topic>.md`) only when a constraint
-crosses modules by file pattern (such as migrations, API schemas, or test
-conventions) and should load on demand rather than occupying root `AGENTS.md`
-in every session. Omit the `paths` frontmatter only if the rule must survive
-context compaction unconditionally; in that case it belongs in root `AGENTS.md`.
+Use this template only where the target host supports path-scoped rules.
+A rule belongs here when its scope crosses modules by file pattern, such as
+migrations or API schemas. Verify the host's discovery behavior; otherwise put
+the fact in the applicable module instructions and link it from the root map.
+Repo-wide policy belongs in root instructions, not in a pattern rule with its
+scope removed.

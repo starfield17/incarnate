@@ -26,10 +26,8 @@ necessary judgment-only limitation as such, with its observation/review owner.
 | `modules/<a>` | <capability> | <entry path; contract path> | <permitted dependency> |
 | `modules/<b>` | <capability> | <entry path; contract path> | <permitted dependency> |
 
-Read applicable module instructions (`modules/<name>/AGENTS.md`) and path-scoped
-rules (`.claude/rules/<topic>.md`) on demand when working in those paths. Omit
-module files when ordinary code and this map already answer the necessary
-questions. Do not list every source file.
+Read applicable module instructions. Omit module files when ordinary code and
+this map already answer the necessary questions. If the repository uses path-scoped rules, name their location and applicable paths. Do not list every source file.
 
 ## Navigation facts, only if needed
 
@@ -40,11 +38,8 @@ questions. Do not list every source file.
 
 ---
 
-Keep the filled file to one screen (<200 lines) — it loads into every session
-and is re-injected after context compaction. Push module-local facts into
-subdirectory `AGENTS.md` and file-pattern rules into `.claude/rules/*.md` with
-`paths:` frontmatter so they load only on demand. Use `<!-- ... -->` comments
-for human-only maintainer notes that should not consume agent context.
+Keep the filled file to one screen. Replace placeholders with actual facts;
+omit irrelevant sections. Do not add a graph tool solely to fill a field.
 
 Example map row (adapt paths; not a required layout):
 

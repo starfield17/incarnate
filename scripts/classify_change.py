@@ -32,15 +32,20 @@ for line in CFG.read_text().splitlines():
         rules.append((kind, value))
 
 
-def run(*args: str) -> list[str]:
-    return subprocess.run(
+def run(*args: str, nul: bool = False) -> list[str]:
+    output = subprocess.run(
         list(args), capture_output=True, text=True, check=True
-    ).stdout.splitlines()
+    ).stdout
+    return output.rstrip("\0").split("\0") if nul and output else output.splitlines()
 
 
-changed_status = run("git", "diff", "--name-status", BASE)
-untracked = run("git", "ls-files", "--others", "--exclude-standard")
-changed = [line.split("\t")[-1] for line in changed_status] + untracked
+changed_status = iter(run("git", "diff", "--name-status", "-z", "--find-renames", BASE, nul=True))
+changed = []
+for status in changed_status:
+    changed.append(next(changed_status))
+    if status.startswith(("R", "C")):
+        changed.append(next(changed_status))
+changed += run("git", "ls-files", "--others", "--exclude-standard", "-z", nul=True)
 
 
 def kinds(path: str) -> set[str]:
@@ -63,10 +68,10 @@ def first_level_modules(paths: list[str], root: str) -> set[str]:
 
 
 structure_events = []
-base_files = run("git", "ls-tree", "-r", "--name-only", BASE)
+base_files = run("git", "ls-tree", "-r", "--name-only", "-z", BASE, nul=True)
 current_files = [
     path
-    for path in run("git", "ls-files", "--cached", "--others", "--exclude-standard")
+    for path in run("git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", nul=True)
     if pathlib.Path(path).exists()
 ]
 for root in module_roots:

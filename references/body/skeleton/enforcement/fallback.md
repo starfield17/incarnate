@@ -9,19 +9,9 @@ For C/C++, start with [c.md](c.md) or [cpp.md](cpp.md). Adding extensions to a t
 
 Put the policy in data, not in the script. The policy is the thing people edit.
 
-`tools/boundaries.yaml`:
+Start `tools/boundaries.yaml` from [assets/boundaries.yaml](../../../../assets/boundaries.yaml), replacing the example owners and paths with the repository's actual policy.
 
-```yaml
-root: src
-modules:
-  training:
-    may_depend_on: [core]
-  inference:
-    may_depend_on: [core]
-  core:
-    may_depend_on: []
-internal_dir: internal      # nothing outside a module may import past this
-```
+The runner requires Python 3.10+ and PyYAML in the interpreter used by the gate.
 
 Copy the bundled checker from [scripts/check_boundaries.py](../../../../scripts/check_boundaries.py) into `tools/check_boundaries.py` (adapting `IMPORT` and `SUFFIXES` if needed) and wire it into the aggregate `check` target:
 

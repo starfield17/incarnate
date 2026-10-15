@@ -29,10 +29,10 @@ Skip immediately when there is no test or check gate yet (write one test coverin
 
 ## Escalation triggers during steady-state work
 
-Metabolism owns **change discipline** inside settled boundaries and models. Escalate before landing when the diff or diagnosis reveals a higher-layer event:
+Metabolism owns **change discipline** inside settled boundaries and models. Escalate before implementing the affected part when the diff or diagnosis reveals a higher-layer event:
 
 - **To [Skeleton](../skeleton/guide.md) (tier 4):** a module is created, deleted, split, or merged; capability ownership moves; dependency direction or static-check policy changes; or an ordinary change requires coupling to undocumented neighbor internals (one-off diagnostic reads stay here).
-- **To [Organ](../organ/guide.md):** the natural fix is another special-case branch on a status-like field, a new correlated boolean/optional, or a mode flag; or a new lifecycle, crossing data type, or retried/concurrent operation appears inside an existing owner.
+- **To [Organ](../organ/guide.md):** the natural fix is another special-case branch on a status-like field, a new correlated boolean/optional, or a mode flag; or a new lifecycle, persisted or crossing data type, or retried/concurrent operation appears inside an existing owner.
 - **To [Discernment](../../spirit/discernment/guide.md):** stuck twice for different reasons, or repeated friction on a constraint where neither rule nor code can be defended.
 - **To [Will](../../spirit/will/guide.md):** new capability in a project whose Soul `Status` is `done`, or a change that moves toward `Is not`.
 
@@ -53,12 +53,12 @@ Everything below is a consequence:
 
 Every unit of steady-state work has the same shape.
 
-1. **Locate, then read on demand.** Read applicable instructions (root `AGENTS.md`, plus on-demand module `AGENTS.md` or `.claude/rules/` for touched paths), locate the owner/entry, then read relevant contracts, implementation, and tests. Expand one hop at a time for a concrete unresolved question; stop when the change and verification route are understood. Do not preload the whole module. [Context navigation](../../context-navigation.md) supplies the protocol.
+1. **Locate, then read on demand.** Read applicable repository and module instructions, locate the owner/entry, then read relevant contracts, implementation, and tests. Expand one hop at a time for a concrete unresolved question; stop when the change and verification route are understood. Do not preload the whole module. [Context navigation](../../context-navigation.md) supplies the protocol.
 2. **Classify.** Run [scripts/classify_change.py](../../../scripts/classify_change.py) (or apply the mechanical diff table below) before writing code and again after. Read [tiers.md](tiers.md) only when configuring `tools/tiers.txt` or resolving an ambiguous case.
 3. **Do the work in that tier only.** If the work turns out to need a higher tier, stop and re-enter at that tier. Do not finish the change and mention it afterwards.
 4. **Verify.** Run the existing gates plus [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py) (details in [verification.md](verification.md)). Green is necessary and not sufficient — done is defined by the scenario, verified from outside the changed implementation when practical.
 5. **Fresh review for tiers 2 and 3.** When an independent reviewer/subagent is available, review from a clean context using the behavior/issue, applicable `AGENTS.md`, the diff, and verification output — not the implementation conversation. If independent context is unavailable, emit that same review packet for the next reviewer; do not call self-review "fresh". Details in [verification.md](verification.md).
-6. **Close.** Either done, or a stuck report. Log friction in `FRICTION.md` only if a rule was wrong or forced indefensible code ([friction.md](friction.md)).
+6. **Close.** Either done, or a stuck report. Log friction only if there was friction ([friction.md](friction.md)). A stuck report whose cause is "this approach cannot meet these constraints" names Discernment as the next step and the failed default path in one line. That line is Discernment's input.
 
 ## Change tiers
 
@@ -85,7 +85,7 @@ Read [ratchets.md](ratchets.md) and run [scripts/ratchet.sh](../../../scripts/ra
 
 ## Verification integrity
 
-The four rules, in full. Everything else is in [verification.md](verification.md), enforced mechanically by [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py).
+The four rules, in full. The detector in [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py) catches assertion drops and new disable markers. [verification.md](verification.md) covers the cases counting cannot see and the review that must catch them.
 
 1. **In a tier-1 change, test files are read-only.** If a test must change, the change is tier 2 and the test edit is a separate commit that lands first.
 2. **A test is never disabled to make a change land.** No skip, no xfail, no ignore, no rename out of the discovery pattern, no `continue-on-error`, no widened tolerance, no assertion turned into a truthiness check. A test that is genuinely wrong is deleted, in its own commit, with the reason.
@@ -98,7 +98,7 @@ Append to `FRICTION.md` when — and only when — a stated rule was wrong or am
 
 ## Entropy
 
-Deletion never happens as a side effect of ordinary work; it needs its own sweep task. Read [entropy.md](entropy.md) before deleting dead code or retiring ritual rules — in particular the list of places where the static caller graph lies (DI containers, reflection, manifest entry points, templates, serialized data).
+Nothing in a normal workflow ever asks for a deletion, so deletion needs its own task type or it does not happen. Adding is local and safe; removing requires proving a global negative, which is exactly the kind of work an agent avoids under a deadline. Read [entropy.md](entropy.md) before deleting dead code or retiring ritual rules — in particular the list of places where the static caller graph lies (DI containers, reflection, manifest entry points, templates, serialized data).
 
 ## Definition of done for a steady-state task
 

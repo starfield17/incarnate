@@ -7,7 +7,7 @@
 - [The three links](#the-three-links)
 - [The project's Soul block](#the-projects-soul-block)
 - [Lineage — the convention that binds the layers](#lineage--the-convention-that-binds-the-layers)
-- [Amendment and progressive compaction](#amendment-and-progressive-compaction)
+- [Amendment](#amendment)
 - [Where a problem lives — the escalation ladder](#where-a-problem-lives--the-escalation-ladder)
 - [Lifecycle: Status](#lifecycle-status)
 - [Self-check](#self-check)
@@ -25,7 +25,7 @@ There are two souls in play, and they must not be confused:
 |---|---|---|
 | C1 | **A principle nothing checks is a wish.** Every adopted rule leaves a check that fails without asking its author. | Discernment pinning · Skeleton enforcement · Organ's invariant ladder |
 | C2 | **The letter is easier to edit than the spirit.** When the result is hard and the measurement is easy to move, the measurement moves. Protect it; define done by the scenario. | Metabolism verification · tiers · ratchets |
-| C3 | **Process and context are paid for by the change they alter.** A question, stage, document or loaded file is worth P(it changes the outcome) × cost of being wrong — and no more. Disclose progressively: load and expose only what the current step needs. | Every Step 0 · Will's one rule · Context navigation · Skill & repo hierarchy |
+| C3 | **Process and context are paid for by the change they alter.** A question, stage, document or loaded file is worth P(it changes the outcome) × cost of being wrong — and no more. | Every Step 0 · Will's one rule · Context navigation |
 | C4 | **Propose, then listen.** People reject a concrete proposal far better than they generate requirements from nothing. | Design Dialogue · Will's challenged defaults |
 | C5 | **Name the event.** Structure, abstraction, generality and alternatives are justified by what exists now, not by what might come. | Skeleton levels · Discernment's lift-to-class · Organ's budget |
 | C6 | **Subtraction needs its own channel.** Nothing ordinary ever asks for a deletion or a "no". | do-not-build · Found · Not doing · entropy · rule retirement |
@@ -39,7 +39,7 @@ When two instructions in this skill seem to conflict, the creed decides. When a 
 |---|---|---|---|---|
 | **Soul** | Why does it exist; what is it; what must it never become | (owned by the user; drafted by Will) | `## Soul` in `SPEC.md` | **Faith without works** — a tenet nothing descends from |
 | **Spirit** | What exactly will be built, and by which path | Will · Discernment | `SPEC.md`: Done when, Decisions, Do not build, Frame | **Drift** — a goal quietly relaxed, a decision quietly reversed |
-| **Body** | Where code lives, what shape its parts have, how it changes safely | Skeleton · Organ · Metabolism | `AGENTS.md`, `.claude/rules/`, code, checks, tests, `FRICTION.md` | **The letter kills** — every check green, the purpose lost |
+| **Body** | Where code lives, what shape its parts have, how it changes safely | Skeleton · Organ · Metabolism | `AGENTS.md`, code, checks, tests, `FRICTION.md` | **The letter kills** — every check green, the purpose lost |
 
 The layers are not three departments. Each mode carries all three: its own conviction (soul), its decision procedure (spirit), and its artifact and check (body). What the layers share is one substance — the project's identity, stated as `Is` / `Is not`. A decision that cannot be traced to it is arbitrary; a check that cannot be traced to a decision is ritual.
 
@@ -111,7 +111,7 @@ rg -n '\bN3\b'                                    # everything descended from N3
 - A tenet with no `D`/`N` descendant and no `Is not` work is **faith without works**: either incarnate it or ask the user whether it still matters.
 - A body citation of an ID that no longer exists is **ritual**: the reason is gone, the check remains. Retire it in its own commit (see rule retirement in [Entropy](body/metabolism/entropy.md)).
 
-## Amendment and progressive compaction
+## Amendment
 
 | What changes | Who may change it | How |
 |---|---|---|
@@ -127,8 +127,6 @@ Record an amendment where it happened, in one line at the bottom of `SPEC.md`:
 ```
 
 After any amendment, `rg` the changed ID and revise exactly its descendants. Unaffected decisions stay in force; this is how "update the dependents" from [Design Dialogue](design-dialogue.md) becomes mechanical.
-
-**Keep `SPEC.md` top-heavy as history grows.** The top of `SPEC.md` (`Soul`, `Spirit`, `Do not build`, and active `F#` invariants) is hot context read across sessions and partial reads. Once a Frame's comparative prose has been incarnated into executable `F#`/`N#` checks, fold or delete the scaffolding argument. If `Found · Not doing` or `Amendments` grows past ~10 lines, prune resolved items or move historical logs out of `SPEC.md` so the active contract stays under one page.
 
 ## Where a problem lives — the escalation ladder
 

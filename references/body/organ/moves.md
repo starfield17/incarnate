@@ -69,9 +69,9 @@ Read this at the step of the Organ loop you are on. Each move names the smell th
 
 ## 7 · Shape the interface for the caller
 
-**Smell:** boolean or mode parameters; arguments only valid in certain combinations; required call order (`init`, `open`, then `use`); a wrapper that forwards every call unchanged; or a file that buries its exported contract below hundreds of lines of private helpers.
+**Smell:** boolean or mode parameters; arguments only valid in certain combinations; required call order (`init`, `open`, then `use`); a wrapper that forwards every call unchanged; or a public contract obscured by private implementation details.
 
-**Move:** split mode-switched functions; make invalid combinations unrepresentable in the parameter type; make required order structural (a constructor returns the opened thing); delete pass-through layers; and place the exported types, state table, and entry signatures at the top of the file above private helpers. Aim for interfaces that are simpler than what they hide.
+**Move:** split mode-switched functions; make invalid combinations unrepresentable in the parameter type; make required order structural (a constructor returns the opened thing); delete pass-through layers; and make the contract directly discoverable using the language's normal structure. Aim for interfaces that are simpler than what they hide.
 
 **How it goes wrong:** collapsing distinct operations into one "flexible" entry point, or hiding information the caller genuinely needs to decide (whether a call is slow, whether it can fail).
 

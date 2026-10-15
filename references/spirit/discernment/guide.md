@@ -2,13 +2,15 @@
 
 ## Contents
 
-- [Step 0 — Fast bailout and triggers](#step-0--fast-bailout-and-triggers)
+- [Step 0 — Decide whether to run at all](#step-0--decide-whether-to-run-at-all)
+- [Proposal-first path work and Will re-entry](#proposal-first-path-work-and-will-re-entry)
 - [The one rule that governs everything else](#the-one-rule-that-governs-everything-else)
 - [The loop](#the-loop)
 - [When the user brings a hunch](#when-the-user-brings-a-hunch)
 - [Terminal states](#terminal-states)
 - [Pinning: a frame that nothing checks is a wish](#pinning-a-frame-that-nothing-checks-is-a-wish)
 - [The artifact](#the-artifact)
+- [Frame](#frame)
 - [Discerning the other layers](#discerning-the-other-layers)
 - [Self-check before you finish](#self-check-before-you-finish)
 
@@ -20,22 +22,37 @@ The failure this prevents comes in two versions.
 
 Discernment addresses both: it makes the default path compete before commitment, and it turns the winner into a check that cannot be silently dropped.
 
-**Not the same friction as `FRICTION.md`.** `FRICTION.md` records friction *received* — reality pushed back on a rule during implementation. Discernment *manufactures* friction deliberately, before the code exists, against a path nobody has tested yet. Received friction is Discernment's best input: a repeated entry is often a frame failing in slow motion.
+Will decides what to build and why. Discernment decides **what kind of problem this is** — the solution path. Skeleton decides where things live, Organ what shape the parts take; Metabolism governs changes inside the settled shape. Discernment has no fixed place in that sequence: it runs at the start when the path is open, and it re-enters whenever the path itself turns out to be the cause of the trouble.
 
-## Step 0 — Fast bailout and triggers
+**Not the same friction as `FRICTION.md`.** `FRICTION.md` records friction *received* — reality pushed back on a rule during implementation. Discernment *manufactures* friction deliberately, before the code exists, against a path nobody has tested yet. One is evidence and the other is hypothesis. Received friction is Discernment's best input: a repeated entry is often a frame failing in slow motion.
 
-Skip immediately if a standard solution fits cleanly, redoing the work is cheap (T1), or the user fixed the approach and wants execution rather than examination.
+## Step 0 — Decide whether to run at all
+
+Skip it, say nothing about it, and just do the work when:
+
+- A standard solution exists and nothing about this case makes it doubtful — a CRUD endpoint, a well-known file format with a mature library.
+- Failure is cheap: redoing the work costs less than this discussion. A T1 throwaway never needs Discernment.
+- The user has fixed the approach and wants it executed, not examined. (If they ask "is this the right way?", that is an invitation — run.)
+- The work is ordinary Metabolism work inside a path that is not in question.
 
 Run it when any of these holds:
 
 - **Stakes** — the user says, or the task makes plain, that it is easy to fail or expensive to redo.
-- **Medium mismatch** — the problem is being solved somewhere not built for it.
-- **Instance smell** — the plan contains dozens of near-identical hand-written pieces (one instance of a class that should be generated).
+- **Medium mismatch** — the problem is being solved somewhere not built for it. A default imported from the "normal" medium will usually fit badly.
+- **Instance smell** — the plan contains dozens of near-identical hand-written pieces. That is usually a sign the task is one instance of a class that should be generated.
 - **Stuck** — a Metabolism stuck report, or two attempts that failed for *different* reasons.
 - **Repeat friction** — the same constraint in `FRICTION.md` twice, and neither changing the rule nor changing the code is defensible.
-- **A hunch** — the user offers an analogy or a half-formed direction.
+- **A hunch** — the user offers an analogy or a half-formed direction. This is the most productive trigger; see the section on hunches.
 
-**Budget: one comparison round is a convergence checkpoint, not a hard limit; keep at most three live framings including the default and a compact final Frame.** Follow [Design Dialogue](../../design-dialogue.md) when consequential trade-offs remain open; if path analysis exposes a goal or scope conflict, hand that blocker to [Will](../will/guide.md).
+**Budget: one comparison round is a convergence checkpoint, not a hard limit; keep at most three live framings including the default and a compact final Frame.** Deepen when consequential assumptions or user trade-offs remain unresolved and the discussion is making progress. If evidence can separate the paths, run a probe (terminal state B) instead of extending the argument. More discussion should resolve choices, not produce an essay.
+
+## Proposal-first path work and Will re-entry
+
+Read [Design Dialogue](../../design-dialogue.md) when consequential decisions remain unresolved or the user asks for deep examination. Present a recommended path with its key assumptions and costs for comment after doing the comparison; do not begin with a requirements questionnaire.
+
+Deepen automatically when fragile assumptions, rival framings, or a hunch's breakpoint expose important choices. Resolve facts yourself with inspection or probes. When the unresolved choice concerns the goal, scope, priority, or acceptable cost, read [Will](../will/guide.md) and carry back the exact blocker and evidence. Keep settled goals in force until the user changes them; do not weaken a requirement to make a framing win.
+
+After Will resolves that choice, update only affected assumptions and framings and resume this loop. Every switch must advance a concrete decision. Do not bounce between modes when another inspection or experiment would supply the missing evidence.
 
 ## The one rule that governs everything else
 
@@ -46,7 +63,7 @@ Cosmetic variants — another library, another language, another folder layout �
 The test is mechanical. For each framing, fill in two blanks:
 
 ```
-the hard part is:          ______
+the hard part is:     ______
 correctness is checked at: ______
 ```
 
@@ -83,7 +100,7 @@ Hunches are usually right about the *level* — what kind of thing the solution 
 
 Implementation pressure always pulls toward the default, because the default is the locally shortest move at every single step. The chosen frame therefore has to leave behind three things, each checkable without asking its author.
 
-- **A frame invariant and its check.** A statement a third party could verify from the code alone, plus a command that fails when it is violated. Examples: "every formula is emitted by `ir/` — check: no string literal beginning with `=` outside `ir/`"; "every IR operation has an interpreter with target semantics — check: a test that enumerates the operations". If the invariant is about where code may live, hand it to [Skeleton](../../body/skeleton/guide.md) and enforce it with the boundary check. If it is about the shape of state or data, hand it to [Organ](../../body/organ/guide.md), which places it on its invariant ladder. Otherwise it becomes a test in [Metabolism](../../body/metabolism/guide.md)'s gates. Make it fail once on purpose before trusting it.
+- **A frame invariant and its check.** A statement a third party could verify from the code alone, plus a command that fails when it is violated. Examples: "every formula is emitted by `ir/` — check: no string literal beginning with `=` outside `ir/`"; "every IR operation has an interpreter with target semantics — check: a test that enumerates the operations". If the invariant is about where code may live, it is a boundary rule: hand it to Skeleton and enforce it with the boundary check. If it is about the shape of state or data — "every formula value passes through one IR type", "a frame is either pending or rendered, never both" — hand it to Organ, which places it on its invariant ladder. Otherwise it becomes a test in Metabolism's gates. As with every check in this skill, make it fail once on purpose before trusting it.
 - **The frame's oracle.** A frame usually implies its own verification layer. A compiler frame implies differential testing: reference implementation, IR interpreter, and real engine must agree. Name the oracle, and state **whose semantics it uses**. It must use the target's semantics, not the authoring language's; a reference that counts characters the way Python does will certify a spreadsheet that counts them differently. The oracle becomes part of Metabolism's definition of done.
 - **Prohibitions.** If a `SPEC.md` exists, record each invariant as an `F` entry and add numbered do-not-build entries derived from the frame, such as "N4 No hand-written formula strings outside `ir/` ← F1 — check: make frame". The check carries the ID in a comment, so the frame can be traced from code back to the decision that justified it (lineage in [Soul](../../soul.md)).
 
@@ -91,7 +108,7 @@ If none of these three can be written, the frame is too vague to adopt. Go back 
 
 ## The artifact
 
-For a new project, a `## Frame` section in `SPEC.md`, directly under `## Do not build` — it gets reread nearly as often. For an existing repository, the block goes in the stuck report or the change description. Either way, the prose is scaffolding. **The check is the artifact.** Once the invariant is enforced, delete or fold the comparative prose (`Default`, `Rival 1/2`, `Breakpoints`) so `SPEC.md` discloses only the live `F#` invariants and `Oracle` on future reads.
+For a new project, a `## Frame` section in `SPEC.md`, directly under `## Do not build` — it gets reread nearly as often. For an existing repository, the block goes in the stuck report or the change description. Either way, the prose is scaffolding. **The check is the artifact.** Once the invariant is enforced, the paragraph that argued for it may be deleted without loss.
 
 ```markdown
 ## Frame

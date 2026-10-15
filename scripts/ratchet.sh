@@ -3,12 +3,30 @@
 # COMMAND must print a single integer on stdout.
 set -uo pipefail
 
+if [ "$#" -lt 3 ]; then
+  echo "usage: ratchet.sh NAME BASELINE_FILE COMMAND..." >&2
+  exit 2
+fi
 name="$1"; baseline_file="$2"; shift 2
 
-current=$("$@" 2>/dev/null | tail -1 | tr -dc '0-9')
-[ -z "$current" ] && { echo "ratchet:$name: command produced no count" >&2; exit 2; }
-[ -f "$baseline_file" ] || { echo "$current" > "$baseline_file"; echo "ratchet:$name: baseline set to $current"; exit 0; }
-baseline=$(tr -dc '0-9' < "$baseline_file")
+if current=$("$@"); then
+  if ! [[ "$current" =~ ^(0|[1-9][0-9]*)$ ]]; then
+    echo "ratchet:$name: command must print a single non-negative integer" >&2
+    exit 2
+  fi
+else
+  echo "ratchet:$name: counting command failed" >&2
+  exit 2
+fi
+if [ ! -e "$baseline_file" ]; then
+  printf '%s\n' "$current" > "$baseline_file" || exit 2
+  echo "ratchet:$name: baseline set to $current"
+  exit 0
+fi
+if ! baseline=$(cat "$baseline_file") || ! [[ "$baseline" =~ ^(0|[1-9][0-9]*)$ ]]; then
+  echo "ratchet:$name: baseline must contain a single non-negative integer" >&2
+  exit 2
+fi
 
 if [ "$current" -gt "$baseline" ]; then
   echo "ratchet:$name: $baseline -> $current. This change added $((current - baseline))." >&2

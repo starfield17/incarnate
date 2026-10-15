@@ -14,48 +14,7 @@ The tier is a property of the diff. It is not a judgment about how big or risky 
 
 `tools/tiers.txt` — one entry per line. Normal kinds use `kind  glob`; `module-root` uses a directory whose first-level children are modules. Fill it in once, from the repository's actual layout.
 
-```text
-# Module roots — adding/removing a first-level child is tier 4.
-module-root src/modules
-
-# Tier 4 — architecture policy itself.
-structure  .importlinter
-structure  .dependency-cruiser.cjs
-structure  tools/boundaries.yaml
-structure  cmake/CheckPolicy.cmake
-structure  .clang-tidy
-
-# Tier 3 — contract. Someone outside this module or repository process depends on it.
-contract   src/modules/*/index.ts
-contract   src/modules/*/public.py
-contract   src/modules/*/include/**
-contract   src/modules/*/exports.map
-contract   **/openapi.yaml
-contract   **/*.proto
-contract   migrations/**
-contract   **/schema.sql
-contract   src/api/**
-contract   Cargo.toml
-contract   **/Cargo.toml
-contract   go.mod
-contract   **/go.mod
-contract   package.json
-contract   pyproject.toml
-
-# Tier 2 — the measurement itself.
-test       tests/**
-test       **/test_*.py
-test       **/*_test.go
-test       **/*.test.ts
-test       **/*.spec.ts
-test       **/*_test.c
-test       **/*_test.cc
-test       **/*_test.cpp
-test       **/*_test.cxx
-test       cmake/TestRegistration.cmake
-
-# Everything else is tier 1.
-```
+Start from [assets/tiers.txt](../../../assets/tiers.txt), then replace the example paths with the actual public surfaces, test discovery patterns and policy files. The sample is not a complete policy for any repository.
 
 Getting the `contract` list right is most of the value here, and it is the part only this repository knows. If [Skeleton](../skeleton/guide.md) has already run, the public surface files named in each module's `AGENTS.md` are exactly this list — copy them over. `module-root` entries name directories whose first-level children are architectural modules; a new or removed child is mechanically tier 4.
 
@@ -75,7 +34,7 @@ The exit code is the tier for `2`, `3`, and `4`, and `0` for tier 0 or tier 1 �
 python3 <skill-dir>/scripts/classify_change.py || echo "not a tier-1 change"
 ```
 
-Run it **twice** — once against the plan, once against the finished diff. The second run catches the change that grew.
+Classify the intended files before editing; on a clean tree the script can only report tier 0, not classify a plan. Run it against the finished diff as well. The finished diff catches the change that grew. A rename is classified against both paths; moving a public surface or test to an internal filename does not make its removal internal work.
 
 ## What each tier actually requires
 

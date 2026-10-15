@@ -3,7 +3,8 @@
 ## Contents
 
 - [The one rule that governs everything else](#the-one-rule-that-governs-everything-else)
-- [Step 0 — Fast bailout](#step-0--fast-bailout)
+- [Step 0 — Decide whether to run at all](#step-0--decide-whether-to-run-at-all)
+- [Proposal-first intent work](#proposal-first-intent-work)
 - [Step 1 — The fork: do they want the thing, or want to make the thing?](#step-1--the-fork-do-they-want-the-thing-or-want-to-make-the-thing)
 - [Step 2 — Prior art (consumer intent only)](#step-2--prior-art-consumer-intent-only)
 - [Step 3 — Tier and delivery, via challenged defaults](#step-3--tier-and-delivery-via-challenged-defaults)
@@ -11,7 +12,7 @@
 - [Step 4 — Derive the do-not-build list](#step-4--derive-the-do-not-build-list)
 - [Step 5 — Terminate, one of three ways](#step-5--terminate-one-of-three-ways)
 - [Step 6 — Draft the Soul](#step-6--draft-the-soul)
-- [The artifact and progressive disclosure](#the-artifact-and-progressive-disclosure)
+- [The artifact](#the-artifact)
 - [How the four canonical cases resolve](#how-the-four-canonical-cases-resolve)
 - [Self-check before you output](#self-check-before-you-output)
 
@@ -29,11 +30,24 @@ question value ≈ P(answer changes the plan) × cost of getting it wrong
 
 If two plausible answers lead to the same document, don't ask. This single filter deletes most of what an interview instinctively wants to cover — team size, tech stack preferences, timeline, "what are your must-have features." Those either don't change anything or get answered by the tier.
 
-## Step 0 — Fast bailout
+## Step 0 — Decide whether to run at all
 
-If you loaded this guide and the task is a one-liner/20-line script, already has a complete spec with no intent gaps, or is an ordinary edit inside settled scope: stop immediately, produce no Will artifact, and do the work.
+Will that runs on everything is worse than no Will. Skip it, say nothing about it, and just do the work when:
 
-Otherwise, follow [Design Dialogue](../../design-dialogue.md): propose a concrete smallest plan and its challenged defaults first. Two proposal/comment rounds are a convergence checkpoint, not a hard limit. Use a spike when experience with a crude version would clarify the goal; do not use it to evade a user trade-off.
+- The task is small enough that building it costs less than discussing it (a shell one-liner, a regex, a 20-line script).
+- The user already supplied a detailed description, spec, PRD, or issue with no consequential intent gaps or contradictions.
+- The work is on an existing codebase — a fix, a refactor, a feature addition — unless the project's goal or scope is being reconsidered, or new evidence exposes an unresolved intent trade-off. Reopen only the affected choice.
+- The user is clearly mid-flow and asked for one specific thing.
+
+Run it when someone is proposing a *new* thing and the purpose behind it is fog, or when an existing project's goal or scope needs a decision. Infer a likely tier and propose the corresponding small plan; ask about throwaway versus continued use only when the distinction changes the plan materially.
+
+Budget: **two proposal/comment rounds are a convergence checkpoint, not a hard limit.** Continue deeper when consequential choices remain and each round makes progress. Use a spike when experience with a crude version would clarify the goal; do not use it to evade a user trade-off. Keep each proposal proportionate and stop once the scope and completion scenario are clear enough.
+
+## Proposal-first intent work
+
+Read [Design Dialogue](../../design-dialogue.md) when important intent decisions remain open or the user requests deep examination. Trigger deeper discussion automatically for conflicting goals, an unclear completion scenario, a means without a purpose, or a scope choice that changes product identity.
+
+Propose the smallest complete plan and its consequential assumptions before asking for parameters. Let comments reveal what matters, then deepen only those choices and their dependencies. Preserve unaffected decisions. Technical uncertainty goes to evidence or Discernment; user priorities stay here.
 
 ## Step 1 — The fork: do they want the thing, or want to make the thing?
 
@@ -87,7 +101,9 @@ Most requests are T1 or T2. Suspect yourself if you land on T4 — check that a 
 
 Tier and delivery settle what the thing is *for*. They do not settle what kind of problem it is. When a Discernment trigger holds — the medium fights the problem, the plan implies dozens of near-identical hand-written pieces, the user says it is easy to fail, or the user offers a hunch ("it's basically a compiler") — read [Discernment](../discernment/guide.md) now, before the do-not-build list, because the chosen frame produces prohibitions of its own. Skip for T1 and for anything with an obvious standard solution.
 
-Carry the completion scenario and relevant constraints into Discernment. If path analysis exposes a goal, priority, or acceptable-cost conflict, resolve that choice here before continuing. Return with the decision and its reason; update only the affected plan and prohibitions.
+This is the same move as the challenged defaults above, aimed at the solution path instead of the requirements: state the path that would happen by default, and make it survive an objection.
+
+Carry the completion scenario and relevant constraints into Discernment. If path analysis exposes a goal, priority, or acceptable-cost conflict, resolve that choice here before continuing. Return with the decision and its reason; update only the affected plan and prohibitions. A mode switch must name a specific blocker, not restart the interview.
 
 ## Step 4 — Derive the do-not-build list
 
@@ -154,50 +170,23 @@ A T2 project usually needs only `Is`. If no tenet passes the rejection test, wri
 
 Then derive the spirit from the soul: each `D` decision and `N` prohibition that follows from a tenet cites it (`← S2`), as described under lineage in [Soul](../../soul.md).
 
-## The artifact and progressive disclosure
+## The artifact
 
-Write it to `SPEC.md` at the project root. The reader is the agent, not a human, which drives three structural choices:
+Write it to `SPEC.md` at the project root. The reader is the agent, not a human, which drives two structural choices: order by **reread frequency** rather than narrative — motivation and research get read once and belong at the bottom, constraints get read every session and belong at the top. And use a **definition of done** rather than a feature list, because a feature list invites additions from anyone while a completion condition invites subtraction — anything outside it isn't in scope.
 
-1. **Order by reread frequency rather than narrative.** Active identity (`Soul`), completion condition (`Spirit`), and executable prohibitions (`Do not build`, `Frame` invariants) sit at the top so a partial read (`head -n 60`) captures every live constraint. Motivation, prior art, out-of-scope discoveries, and amendment logs sit at the bottom.
-2. **Use a definition of done rather than a feature list.** A feature list invites additions from anyone while a completion condition invites subtraction — anything outside it isn't in scope. Write it as a scenario ("I drag a folder onto it and get back copies sorted into year/month directories"), not capabilities.
-3. **Keep the hot path under one page as the project ages.** Once Frame Rivals are incarnated into `F#`/`N#` checks, delete the comparative argumentation prose. When `Found · Not doing` or `Amendments` exceeds ~10 entries, prune resolved items or move cold history to a separate archive file so reading `SPEC.md` never bloats session context.
+Write the definition of done as a scenario, not as capabilities. "I drag a folder onto it and get back copies sorted into year/month directories" — not "supports batch classification, supports custom rules."
 
-```markdown
-# <project>
+Keep the active contract to one page. It only works if it gets reread, and it only gets reread if it's short. When history obscures it, move resolved discoveries and amendment logs to a linked archive. Keep the live IDs, their reasons and checks together; an unresolved discovery is still evidence, not history.
 
-## Soul                     <!-- owned by the user; agents propose, never edit -->
-Is:      <what this is, for whom> — craft | consumer
-Is not:  <the two or three things it is tempted to become>
-S1 <A> over <B> — rejects: <tempting working solution>
-Status:  building
+Start from [assets/SPEC_TEMPLATE.md](../../../assets/SPEC_TEMPLATE.md); omit fields the project has not earned.
 
-## Spirit
-Done when: <one checkable scenario, at most three>
-Delivery:  <exactly how it gets launched>
-D1 <consequential decision> ← <S#/T#> — <short reason>
-Open:      <remaining assumptions or experiments; omit if none>
+The **Soul** block isn't decoration. A prohibition list is an enumeration and enumerations are never complete; the intent fork, `Is not` and the tenets are the generative rule that lets the agent decide the cases the list didn't anticipate. Lookup table and rule, both needed.
 
-## Do not build
-- N1 <mechanically checkable prohibition> ← <S#/D#/T#> — check: <cmd> | review: <what>
-- N2 ...
-- N9 When something missing or broken turns up outside this spec, append it
-     to "Found · Not doing" and keep going. Do not implement it.
-
-## Frame
-(only if Discernment ran — keep pinned F-entries and Oracle; trim comparative prose once enforced)
-
-## Prior art
-- Checked <A>, <B> — not used because <one line>
-- Reusing: <library or project>
-
-## Found · Not doing
-(during implementation, append here without changing the spec above)
-
-## Amendments
-(one line per change to Soul or Spirit: date · ID · old → new · reason · affected IDs)
-```
+The **Found · Not doing** section is a pressure valve, and also the user's backlog. If it grows fast, that's a signal in itself — the definition of done was drawn in the wrong place. During implementation the spec stays fixed; an authorized Will re-entry may update affected decisions and their reasons without rewriting settled scope.
 
 `Status` becomes `done` only after the Done-when scenario has been witnessed in the delivery form — for the T3 case, a double-click on a machine like the user's, not a test run. Record it as `Witnessed:` under the Soul block. A failed witness is evidence for a Will re-entry, not a bug to be quietly patched.
+
+Hand off the Soul block, completion scenario, decisions with their reasons, remaining assumptions and any adopted Frame. Skeleton, Organ and Metabolism use these as inputs rather than repeating the intent discussion.
 
 ## How the four canonical cases resolve
 

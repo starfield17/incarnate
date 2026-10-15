@@ -32,7 +32,7 @@ Ordered roughly by how often it happens and how well it hides.
 
 **Moving the gate.** `continue-on-error: true` in CI, `--maxfail`, a `deselect` or `testpaths` narrowed in config, `|| true` appended to a make target, a timeout raised until a hanging test passes, retries added to a flaky test instead of a diagnosis. In C/C++, this also includes removing test registration/build targets, narrowing CTest filters, or disabling sanitizer instrumentation or standard `assert` via `NDEBUG`.
 
-**Any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement. Route a deliberate policy change to [Skeleton](../skeleton/guide.md), preserve the agreed behavior, and review its diff separately.
+**Any diff to CI config, test-runner config, or a check's make target during an implementation task is out of tier.** Those files are the measurement. The same applies to compiler/type-checker strictness, analyzer severity, excluded paths, dependency policies and diagnostic baselines. Route a deliberate policy change to [Skeleton](../skeleton/guide.md), preserve the agreed behavior, and review its diff separately.
 
 ## Two cases the four rules don't cover on their own
 
@@ -42,21 +42,19 @@ Ordered roughly by how often it happens and how well it hides.
 
 ## The check
 
-Run the bundled detector in [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py) (or copy it to `tools/check_tests_intact.py`) to compare test files against a base ref and fail when assertions went down, test files moved out of discovery, or disabled markers went up:
+Run the bundled detector in [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py) (or copy it to `tools/check_tests_intact.py`) to compare tracked tests against a base ref and inspect new untracked tests. It fails when assertions went down, test files moved out of discovery, or disabled markers went up:
 
 ```bash
 python3 <skill-dir>/scripts/check_tests_intact.py [base-ref]
 ```
 
+Adapt test globs and macro patterns to the repository and keep discovery aligned with [tiers.md](tiers.md). Text counts include comments and inactive branches; they do not resolve build flags or test registration. If C/C++ tests use standard `assert`, prove an intentional failure still fails in the actual test build. A run with no executed tests is not a passing test run.
+
 Counting assertions cannot see `assertEqual` becoming `assertTrue`, and no static check can see a mock that returns the expected value. It catches the mechanical half; the rest is what the tier-2 ordering rule ([tiers.md](tiers.md)) and fresh-context review of the test commit are for.
 
 **Prove it works** the same way as any other gate — break it on purpose:
 
-```bash
-echo "@pytest.mark.skip" >> tests/test_thing.py
-python3 <skill-dir>/scripts/check_tests_intact.py    # must exit 1, naming the file
-git checkout tests/test_thing.py
-```
+Use a disposable fixture, or save and restore only your probe edits. Add a disable marker, run the detector, and confirm it exits `1` naming the file. Also confirm the unchanged fixture passes. Never restore a whole file over existing user edits.
 
 ## The skip ratchet
 
@@ -76,7 +74,7 @@ When the task changes observable behavior, the final check should exercise that 
 2. the CLI/HTTP/RPC boundary the caller actually uses;
 3. an integration scenario that crosses the real seam.
 
-Keep unit tests for localization, but use one outward-facing observation for the final claim when practical.
+Keep unit tests for localization, but use one outward-facing observation for the final claim when practical. Do not build a larger test framework to satisfy this rule; if no affordable outside surface exists, state what was observed and use the closest stable seam.
 
 ## Fresh-context review
 
@@ -89,7 +87,9 @@ Give the reviewer only:
 - the test change and implementation diff;
 - the verification commands and their output.
 
-Do **not** give it the implementation conversation, the implementer's chain of explanations, failed attempts, or a defense of the chosen design. If a fresh reviewer cannot judge correctness without the author's conversation history, fix the missing contract fact or route the structural leak to [Skeleton](../skeleton/guide.md).
+Do **not** give it the implementation conversation, the implementer's chain of explanations, failed attempts, or a defense of the chosen design. Ask it to treat the implementation as untrusted and check behavior, contracts, failure semantics, and whether the tests could pass while the requested behavior is still wrong.
+
+If a fresh reviewer cannot judge correctness without the author's conversation history, the behavior may be underspecified, the diff too broad, a repository fact missing, or a boundary leaking. Fix that problem or route the structural part to [Skeleton](../skeleton/guide.md).
 
 ## Done, and the stuck report
 

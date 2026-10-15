@@ -6,24 +6,30 @@ Use one when the honest current count is not zero and getting it to zero is a pr
 
 ## The script
 
-Copy the bundled monotonic ratchet runner from [scripts/ratchet.sh](../../../scripts/ratchet.sh) into `tools/ratchet.sh` (or invoke it directly) and wire it into the aggregate `check` target alongside [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py):
+Copy the bundled monotonic ratchet runner from [scripts/ratchet.sh](../../../scripts/ratchet.sh) into `tools/ratchet.sh` (or invoke it directly) and wire it into the aggregate `check` target alongside [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py).
+
+Each counting command must exit successfully and print one non-negative decimal integer. A command that fails has measured nothing, even if its last line looks like a count. The runner rejects failed commands and malformed output with exit `2`; it leaves their stderr visible.
+
+In this example, set `COUNT_BOUNDARIES`, `COUNT_SKIPS` and `COUNT_DEADCODE` to the repository's verified counting commands:
 
 ```makefile
 check: test types boundaries tests-intact entropy
 
 boundaries:
 	./tools/ratchet.sh boundaries tools/baselines/boundaries \
-	  bash -c 'lint-imports 2>&1 | grep -c BROKEN'
+	  $(COUNT_BOUNDARIES)
 
 tests-intact:
 	python3 tools/check_tests_intact.py origin/main
 	./tools/ratchet.sh skips tools/baselines/skips \
-	  bash -c 'grep -rEc "@pytest\.mark\.(skip|xfail)" tests/ | awk -F: "{s+=\$$2} END {print s+0}"'
+	  $(COUNT_SKIPS)
 
 entropy:
 	./tools/ratchet.sh deadcode tools/baselines/deadcode \
-	  bash -c 'vulture src/ --min-confidence 80 | wc -l'
+	  $(COUNT_DEADCODE)
 ```
+
+Do not hide a failing checker behind `wc -l` or another successful pipeline stage. A counting adapter must distinguish findings from an operational failure using the checker's documented exit statuses. Verify the zero, non-zero and failure cases before wiring it in.
 
 ## Why it also fails when the count goes down
 

@@ -55,22 +55,34 @@ def counts(text: str) -> tuple[int, int]:
 
 
 changed = subprocess.run(
-    ["git", "diff", "--name-status", BASE],
+    ["git", "diff", "--name-status", "-z", "--find-renames", BASE],
     capture_output=True,
     text=True,
     check=True,
 ).stdout
 
 problems = []
-for line in changed.splitlines():
-    parts = line.split("\t")
-    status, path = parts[0], parts[-1]
-    if not is_test(path):
+entries = iter(changed.rstrip("\0").split("\0") if changed else [])
+changes = []
+for status in entries:
+    before_path = next(entries)
+    path = next(entries) if status.startswith(("R", "C")) else before_path
+    changes.append((status, before_path, path))
+
+untracked = subprocess.run(
+    ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+    capture_output=True, text=True, check=True,
+).stdout
+changes.extend(("A", path, path) for path in untracked.split("\0") if path)
+
+for status, before_path, path in changes:
+    was_test = is_test(before_path) and status != "A"
+    if not was_test and not is_test(path):
         continue
-    if status.startswith("D") or (status.startswith("R") and not is_test(parts[1])):
+    if was_test and (status == "D" or not is_test(path)):
         problems.append(f"{path}: test file deleted or moved out of the suite")
         continue
-    before = at_base(parts[1] if status.startswith("R") else path) or ""
+    before = (at_base(before_path) or "") if was_test else ""
     after = pathlib.Path(path).read_text(errors="ignore")
     a_before, d_before = counts(before)
     a_after, d_after = counts(after)
