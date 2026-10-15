@@ -25,10 +25,12 @@ Skip it, say nothing about it, and just do the work when:
 
 - The project is under roughly ten source files and needs no ownership work. A requested check-policy setup can still run without adding directories.
 - The user asked for a specific feature or fix **and it fits the existing boundaries and check policy**. Ordinary implementation belongs to Metabolism; boundary work is not a prerequisite for typing.
-- There is no repository yet and no code — the question is what to build. That is Will.
+- The goal or scope is still unsettled — the question is what to build. That is [Will](../../spirit/will/guide.md).
 - Boundaries and the applicable check policy already exist and are enforced, and the complaint is about something else.
 
 Run it when a change that should be local isn't, or when the change itself alters the structure that future work will inherit. Mature repositories re-enter Skeleton whenever architecture transitions; they do not graduate from it permanently.
+
+A settled spec can enter Skeleton before any code exists. Establish only the owners, boundaries and checks the first build needs; an empty repository is not an unresolved goal.
 
 ## Architecture-transition triggers
 
@@ -141,7 +143,7 @@ Put a local fact where its readers need it. A constraint shared by file pattern 
 
 Order both instruction files by **reread frequency**, not by narrative. Commands and hard rules at the top — they get read every session. Rationale and history at the bottom, or nowhere.
 
-**Definition of done:** use a disposable fixture or save and restore only your probe edits; introduce a forbidden import, run the command, observe the named failure, then confirm an allowed import passes. For a check-policy change, also prove a representative type/async error is caught and ordinary valid code passes. Never use whole-file checkout to remove a probe from a file with user changes. A check that has never failed is not known to work — a misconfigured path glob silently passes everything, and that is the most common outcome of adding architecture tests.
+**Definition of done:** use a disposable fixture or save and restore only your probe edits. For a boundary change, introduce a forbidden import, observe the named failure, then confirm an allowed import passes. For other check-policy work, probe what changed: a type/async error for that diagnostic policy, an increased debt count for a count gate. The intended violation must fail and a valid case must pass. Never use whole-file checkout to remove a probe from a file with user changes. A check that has never failed is not known to work — a misconfigured path glob silently passes everything, and that is the most common outcome of adding architecture tests.
 
 ## Enforcement
 

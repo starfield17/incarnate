@@ -1,6 +1,6 @@
 ---
 name: incarnate
-description: "Carry a software project from soul to body: what it is and must never become (Soul), what to build and by which path (Will, Discernment), where code lives, what shape its parts take, and how it changes safely (Skeleton, Organ, Metabolism). Use for unclear project intent, doubtful solution paths, plan stress-testing or 'grill me' requests, state machines, data models and interface design, repository boundary or static-check policy changes, and meaningful changes to maintained code. Propose a concrete plan first. Skip code-reading questions and trivial one-off work."
+description: "Carry a software project from soul to body: what it is and must never become (Soul), what to build and by which path (Will, Discernment), where code lives, what shape its parts take, and how it changes safely (Skeleton, Organ, Metabolism). Use for unclear project intent, doubtful solution paths, plan stress-testing or 'grill me' requests, state machines, data models and interface design, repository boundary or static-check policy changes, maintenance sweeps, friction triage, and meaningful changes to maintained code. Propose a concrete plan first. Skip code-reading questions and trivial one-off work."
 ---
 
 # Incarnate
@@ -20,9 +20,11 @@ Choose the mode from the work in front of you; do not run them as a checklist. D
 
 **Body — where, what shape, how it changes.**
 
-3. **Ownership, dependency shape or static-check policy changing?** [Skeleton](references/body/skeleton/guide.md) — repository map, executable boundaries, check policy. Ordinary behavior inside an existing owner does not need it. A small repository may still need check-policy work without new directories.
+3. **Establishing or changing ownership, dependency shape or check policy?** [Skeleton](references/body/skeleton/guide.md) — repository map, executable boundaries, check policy. Ordinary behavior inside an existing owner does not need it. A small repository may still need check-policy work without new directories.
 4. **A part needs a shape?** [Organ](references/body/organ/guide.md) — state machines, data models, trust boundaries, failure and retry semantics, interfaces inside one owner. Run before implementing a new lifecycle, correlated fields, a persisted or crossing data type, a retried or concurrent operation, or when a fix wants "another `if`".
 5. **Changing maintained code within a settled shape?** [Metabolism](references/body/metabolism/guide.md) — classifies the change, protects verification, removes what is dead, checks observable behavior.
+
+For a dead-code, unused-dependency or rule-retirement sweep, start with [Entropy](references/body/metabolism/entropy.md). For triage of accumulated friction, start with [Friction](references/body/metabolism/friction.md). These are Metabolism tasks, not new modes.
 
 Skip goal and path work when intent and approach are settled. Skip structure and model work when the change fits existing boundaries, check policy and invariants. A question or throwaway script needs none of the change machinery.
 

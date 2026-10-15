@@ -4,7 +4,7 @@ Implementation is where design errors surface first. By default that information
 
 `FRICTION.md` is the reverse channel. It is the counterpart to `SPEC.md`'s `Found · Not doing`: that one collects work outside the scope, this one collects **rules that were wrong**.
 
-**Received, not manufactured.** Everything in this file is friction *received*: reality pushed back on a rule during real work. [Discernment](../../spirit/discernment/guide.md) manufactures friction on purpose, before code exists, against a path nobody has tested yet. Keep the two apart — speculative objections do not belong here, because they would drown out the evidence. But read this file whenever Discernment runs: a constraint that keeps producing entries is often a frame failing in slow motion.
+**Received, not manufactured.** Everything recorded in the project's `FRICTION.md` is friction *received*: reality pushed back on a rule during real work. [Discernment](../../spirit/discernment/guide.md) manufactures friction on purpose, before code exists, against a path nobody has tested yet. Keep the two apart — speculative objections do not belong in the log, because they would drown out the evidence. A constraint that keeps producing entries is often a frame failing in slow motion.
 
 ## The bar for writing an entry
 
@@ -35,6 +35,8 @@ Five fields, three minutes. Constraint first, because triage groups by constrain
 `proposal` may be `none — flagging only`. An entry with no proposal is still useful; an entry with no `constraint` is a diary.
 
 ## Triage
+
+Triage decides what work is warranted. Classify resulting edits under [Metabolism's change tiers](guide.md#change-tiers) before applying them; a rule change can alter check policy as surely as a feature can.
 
 Not continuous. Batch it, at either of these two moments:
 

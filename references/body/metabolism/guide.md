@@ -23,6 +23,8 @@ Do that two hundred times and the repository has a test suite that proves nothin
 
 ## Step 0 — Fast bailout and budget
 
+For a requested cleanup sweep, start with [Entropy](entropy.md); for log triage, start with [Friction](friction.md). Neither needs an implementation task or an existing test gate to begin. Classify any resulting edits before making them.
+
 Skip immediately when there is no test or check gate yet (write one test covering the target behavior first, then continue), when the repository is a throwaway scratchpad or spike, when the user is only asking a question, or when the change touches a single unreferenced script.
 
 **Budget: the process may not cost more than the change.** A tier-1 fix gets a tier check, the existing test run, and nothing else — no ceremony, no report, no friction entry. If Metabolism turns a three-line fix into a document, it has become the entropy it exists to remove.
@@ -54,7 +56,7 @@ Everything below is a consequence:
 Every unit of steady-state work has the same shape.
 
 1. **Locate, then read on demand.** Read applicable repository and module instructions, locate the owner/entry, then read relevant contracts, implementation, and tests. Expand one hop at a time for a concrete unresolved question; stop when the change and verification route are understood. Do not preload the whole module. [Context navigation](../../context-navigation.md) supplies the protocol.
-2. **Classify.** Run [scripts/classify_change.py](../../../scripts/classify_change.py) (or apply the mechanical diff table below) before writing code and again after. Read [tiers.md](tiers.md) only when configuring `tools/tiers.txt` or resolving an ambiguous case.
+2. **Classify.** Apply the diff table below to the intended files before writing code and check the finished diff against it afterwards. Where repository-specific config exists, use [scripts/classify_change.py](../../../scripts/classify_change.py) for the latter. On a clean tree the script reports tier 0, not the tier of a plan. Read [tiers.md](tiers.md) when configuring `tools/tiers.txt` or resolving an ambiguous case.
 3. **Do the work in that tier only.** If the work turns out to need a higher tier, stop and re-enter at that tier. Do not finish the change and mention it afterwards.
 4. **Verify.** Run the existing gates plus [scripts/check_tests_intact.py](../../../scripts/check_tests_intact.py) (details in [verification.md](verification.md)). Green is necessary and not sufficient — done is defined by the scenario, verified from outside the changed implementation when practical.
 5. **Fresh review for tiers 2 and 3.** When an independent reviewer/subagent is available, review from a clean context using the behavior/issue, applicable `AGENTS.md`, the diff, and verification output — not the implementation conversation. If independent context is unavailable, emit that same review packet for the next reviewer; do not call self-review "fresh". Details in [verification.md](verification.md).
@@ -65,23 +67,25 @@ Every unit of steady-state work has the same shape.
 | Tier | Mechanical test | What it costs |
 |---|---|---|
 | **1 · Internal** | No test file and no public-surface file in the diff | Just do it. Existing tests are the whole gate |
-| **2 · Behavior** | Test files in the diff, public surface untouched | Change the tests in their own commit, *before* the implementation, and say in one line what behavior changed |
-| **3 · Contract** | A public surface, schema, migration, or API file in the diff | Stop and name the callers and impact. Seek a human decision for breaking changes when the task has not already authorized them |
-| **4 · Structure** | Module set/ownership changes, or dependency policy changes | Architecture transition: read [Skeleton](../skeleton/guide.md), then return here for implementation |
+| **2 · Behavior** | Test files in the diff, public surface untouched | Commit the tests first, naming the behavior change. For changed behavior, observe the intended test failure before implementing |
+| **3 · Contract** | A public surface, schema, migration, or API file in the diff | Before editing, name callers, impact, and whether the change is additive or breaking. Seek a human decision for a break the task has not already authorized |
+| **4 · Structure** | Module set/ownership, dependency policy/direction, or check policy changes | Architecture transition: read [Skeleton](../skeleton/guide.md), then return here for implementation |
 
 The tier is a mechanical property of the diff, checked before the work and again against the finished diff. See [tiers.md](tiers.md) and [scripts/classify_change.py](../../../scripts/classify_change.py).
 
+Before a tier-3 change, check the project's `FRICTION.md`, if it exists, for entries about the affected area. If there are any, read [Friction's triage](friction.md#triage) before editing the contract. A workaround recorded last month may be the reason this contract is about to change.
+
 ## The three ratchets
 
-A steady-state repository accumulates three counters that only ever go up on their own: forbidden imports, disabled tests, dead code. Ratcheting means recording today's number and failing the build when it rises — or when it drops without lowering the baseline in the same commit.
+A steady-state repository accumulates forbidden imports, disabled tests and dead code. Cleanup must leave protection behind: fixing an old violation must not buy permission to introduce a different one. The gate depends on what must be preserved.
 
-| Counter | Owner |
+| Debt | Gate and owner |
 |---|---|
-| Boundary violations | Skeleton, [retrofit.md](../skeleton/retrofit.md) |
-| Skipped, xfailed and deleted assertions | [verification.md](verification.md) |
-| Dead code and unused dependencies | [entropy.md](entropy.md) |
+| Boundary violations | Baseline by rule and offending identity, not count — Skeleton, [retrofit.md](../skeleton/retrofit.md) |
+| Skipped and xfailed tests | Count the debt — [verification.md](verification.md) |
+| Dead code and unused dependencies | Count a chosen accumulation measure — [entropy.md](entropy.md) |
 
-Read [ratchets.md](ratchets.md) and run [scripts/ratchet.sh](../../../scripts/ratchet.sh) when establishing or updating a baseline. Add at most one ratchet at a time and only for a count that is currently non-zero.
+For a count baseline, read [ratchets.md](ratchets.md) and use [scripts/ratchet.sh](../../../scripts/ratchet.sh). It fails when the count rises, or drops without lowering the baseline. Add at most one ratchet at a time; a count already at zero needs only a rule.
 
 ## Verification integrity
 

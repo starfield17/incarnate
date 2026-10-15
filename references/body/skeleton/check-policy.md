@@ -1,6 +1,6 @@
 # Check policy and public contracts
 
-Read when establishing or changing static checks or module contracts. Skeleton owns the policy and structural wiring; Metabolism executes it for ordinary changes and protects verification integrity. Do not rerun Skeleton for each type error or each new feature.
+For a public-contract change within settled ownership and check policy, read [Make the contract express the invariant](#make-the-contract-express-the-invariant) and stay in Metabolism tier 3. Establishing or changing check policy enters Skeleton, which owns the policy and structural wiring. Metabolism executes the existing gates and protects verification integrity; a type error alone does not reopen policy.
 
 ## Establish a useful gate
 

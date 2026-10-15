@@ -47,6 +47,8 @@ Practical rule: grep for the **bare string name** in every file type, not just s
 
 A recurring task, not a habit. Triggered by the ratchet's number rising, by a release, or by a fixed cadence.
 
+Classify the proposed deletions under [Metabolism's change tiers](guide.md#change-tiers) before editing. Removing a public surface or an entire module still changes a contract or a boundary, even when nothing imports it.
+
 1. Run the detectors below. Read the list; do not act on it yet — these tools have false positives and the false positives are exactly the reflection cases above.
 2. Pick **one** category — the four above, or retired rules (below). Not one item, not everything.
 3. For each candidate: grep by string name, check the manifest entry points, run the full suite.

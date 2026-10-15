@@ -40,7 +40,7 @@ Classify the intended files before editing; on a clean tree the script can only 
 
 **Tier 1 · internal.** No process. Make the change, run the existing gates. The absence of ceremony is the point: a tier system whose cheapest lane still costs a document will be bypassed for small changes, and small changes are most changes.
 
-**Tier 2 · behavior.** The rule is ordering, not approval. Change the tests first, in their own commit, and watch them fail for the reason you expect. Then implement. When the test and the implementation move in one commit, nothing distinguishes "I changed the expected behavior" from "I made the assertion match whatever the code now does," including for the agent writing it.
+**Tier 2 · behavior.** The rule is ordering, not approval. Change the tests first, in their own commit. For changed behavior, watch them fail for the reason you expect, then implement. A test-only addition has no implementation step. When the test and the implementation move in one commit, nothing distinguishes "I changed the expected behavior" from "I made the assertion match whatever the code now does," including for the agent writing it.
 
 **Tier 3 · contract.** Stop and produce three things before touching anything: the list of call sites (`rg` or symbol-reference tools, not memory), what breaks for each, and whether the change is additive or breaking. Additive changes to a surface with a handful of internal callers are usually fine to proceed on after saying so. For breaking changes, seek a human decision if the task has not already authorized the break. Adding one function to a public surface **is** a tier-3 change; the size of the addition is not the issue, the permanence of the promise is.
 

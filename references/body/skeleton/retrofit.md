@@ -2,11 +2,13 @@
 
 A repository that has run for a while contains information a new one doesn't:
 which files actually change together, and which boundaries people already
-respect without being told. Read that information before proposing anything.
+respect without being told. Read that information before proposing a new cut.
 
 The failure mode here is the six-month migration that gets abandoned at month
 two, leaving the codebase in two incompatible styles at once — worse than
 either. Everything below is built to avoid it.
+
+With settled boundaries, start at [Declare the boundary](#2-declare-the-boundary-before-moving-anything). A baseline-only task proceeds through [Ratchet](#3-ratchet); seam discovery is needed only when ownership is in question.
 
 ## 1. Find the seams from history
 

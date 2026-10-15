@@ -10,7 +10,6 @@
 - [Terminal states](#terminal-states)
 - [Pinning: a frame that nothing checks is a wish](#pinning-a-frame-that-nothing-checks-is-a-wish)
 - [The artifact](#the-artifact)
-- [Frame](#frame)
 - [Discerning the other layers](#discerning-the-other-layers)
 - [Self-check before you finish](#self-check-before-you-finish)
 
@@ -72,6 +71,8 @@ If two framings produce the same two answers, they are the same framing; drop on
 Corollary: **the default gets written down as a framing too.** It is the path nobody chose. Naming it is what makes it possible for it to lose — and just as possible for it to win on the merits.
 
 ## The loop
+
+Before comparing paths in an existing project, read the relevant entries in the project's `FRICTION.md`, if it exists. Those failures are constraints the next path must survive. Use [Friction's triage](../../body/metabolism/friction.md#triage) when the entries need a rule/code decision; an ordinary comparison does not need the logging guide.
 
 1. **Name the default.** One line: the path that would happen with no intervention, plus its two blanks. Do this first and honestly. A model's first idea is usually the consensus idea, which is exactly why it must be on paper before anything else.
 2. **List its load-bearing assumptions.** Three to five things the default silently takes as given: "formulas are written, not generated"; "the spreadsheet is a calculator"; "the whole string exists in one place at some point". An assumption is load-bearing if negating it changes one of the two blanks.
