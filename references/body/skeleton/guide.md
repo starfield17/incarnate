@@ -164,7 +164,7 @@ Working configurations, one file per language — read only the one you need:
 - [enforcement/typescript.md](enforcement/typescript.md) — dependency-cruiser, package exports, strict typing and typed lint
 - [enforcement/csharp.md](enforcement/csharp.md) — assembly visibility, nullable analysis, build analyzers
 - [enforcement/c.md](enforcement/c.md) — opaque types, translation-unit linkage, target-scoped headers, compiler/analyzer checks
-- [enforcement/cpp.md](enforcement/cpp.md) — access control, target-scoped headers, variant/RAII contracts, compiler/analyzer checks
+- [enforcement/cpp.md](enforcement/cpp.md) — modern standard/deps/presets, access control, target-scoped headers, variant/RAII/concurrency contracts, compiler/analyzer checks
 - [enforcement/go.md](enforcement/go.md) — `internal/`, depguard
 - [enforcement/rust.md](enforcement/rust.md) — workspace crates
 - [enforcement/fallback.md](enforcement/fallback.md) — import-walking test via [scripts/check_boundaries.py](../../../scripts/check_boundaries.py) for anything else
