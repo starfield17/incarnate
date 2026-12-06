@@ -10,6 +10,8 @@ For a public-contract change within settled ownership and check policy, read [Ma
 4. Pin tool versions using existing SDK/lockfile conventions. Read only the applicable language reference; verify settings against that installed version before claiming the gate works.
 5. Prove a valid case passes and an intended violation fails with the right diagnostic. Use representative probes, not a large test suite mirroring every flag. Restore only probe edits; preserve user changes.
 
+**Separate host facts from tracked files.** Keep committed `AGENTS.md`, scripts, configs, tests, and docs host-agnostic: put developer home directories (`/home/...`, `/Users/...`, `C:\Users\...`), hostnames, and local virtualenv/toolchain paths in shell `PATH` or env vars, never in tracked files. Make the check script itself portable across machines (avoid assuming an optional tool like `rg` or a single-distro system path without a fallback or clear missing-tool error). For T3/T4 or published repositories, wire a lightweight host-leak scan into the aggregate check command and copy the host-agnostic rule into root `AGENTS.md` so later sessions enforce it without reloading this skill.
+
 Prefer diagnostics about types, nullability, unchecked access, async misuse, exhaustiveness, and real resource handling over blanket style enforcement. Do not enable every rule just to maximize a strictness score. Existing debt uses the retrofit procedure; strict code must not become excluded code.
 
 ## Keep diagnostics useful in context

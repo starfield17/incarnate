@@ -136,6 +136,10 @@ One entry belongs on **every** list regardless of tier:
 
 This is the load-bearing one. Agents over-build partly because they find real problems and have nowhere to put them.
 
+For any project that will leave the author's machine (**T3**, **T4**, or a published **T2**), seed a second default prohibition right before **N-last** so later sessions enforce it from `SPEC.md` and `AGENTS.md` even without loading this skill:
+
+> **No host hardcoding** — No developer home paths, hostnames, local virtualenv/toolchain paths, real machine/disk IDs, or single-distro system paths in tracked files; resolve external resources via explicit override → standard discovery → clear error, and use synthetic fixtures in tests. (`check:` host-leak scan in the repository's check command.)
+
 ## Step 5 — Terminate, one of three ways
 
 An interviewer that always produces a spec is a scope-inflation machine. Three legitimate endings:

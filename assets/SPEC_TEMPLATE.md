@@ -15,6 +15,7 @@ Open:      <remaining assumptions or experiments; omit if none>
 ## Do not build
 - N1 <mechanically checkable prohibition> ← <S#/D#/T#> — check: <cmd> | review: <what>
 - N2 ...
+- N8 (T3/T4 or shared repos) No host-specific paths, hostnames, local toolchains, real machine/disk IDs, or single-distro system paths in tracked files; resolve external resources by override → standard discovery → clear error, and use synthetic fixtures in tests ← T3/T4 — check: <portability/host-leak scan in check command>
 - N9 When something missing or broken turns up outside this spec, append it
      to "Found · Not doing" and keep going. Do not implement it.
 

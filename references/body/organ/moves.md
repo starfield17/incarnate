@@ -50,7 +50,7 @@ Read this at the step of the Organ loop you are on. Each move names the smell th
 
 **Smell:** state transitions interleaved with I/O, so the lifecycle can only be tested with a network, a database or a clock.
 
-**Move:** a pure function decides — `(state, event) → (next state, effects)` — and a thin executor performs the effects. Time, randomness and IDs are inputs, not calls.
+**Move:** a pure function decides — `(state, event) → (next state, effects)` — and a thin executor performs the effects. Time, randomness and IDs are inputs, not calls. External paths, system tools, and firmware/device probes follow **explicit override → standard discovery → clear error**, and tests use synthetic fixtures rather than copied live-host output.
 
 **How it goes wrong:** splitting a twenty-line function with one effect into a decider, an effect type and an interpreter. Use it when the lifecycle has more than a couple of states or when the effects are slow, flaky or dangerous to run in a test.
 

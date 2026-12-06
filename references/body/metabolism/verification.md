@@ -87,7 +87,7 @@ Give the reviewer only:
 - the test change and implementation diff;
 - the verification commands and their output.
 
-Do **not** give it the implementation conversation, the implementer's chain of explanations, failed attempts, or a defense of the chosen design. Ask it to treat the implementation as untrusted and check behavior, contracts, failure semantics, and whether the tests could pass while the requested behavior is still wrong.
+Do **not** give it the implementation conversation, the implementer's chain of explanations, failed attempts, or a defense of the chosen design. Ask it to treat the implementation as untrusted and check behavior, contracts, failure semantics, and whether the tests could pass while the requested behavior is still wrong. For changes touching scripts, paths, CLI, tests, or release preparation, also check from a stranger's machine: flag hardcoded developer paths, hostnames, copied real-machine UUIDs/keys, single-distro assumptions, and undeclared external commands.
 
 If a fresh reviewer cannot judge correctness without the author's conversation history, the behavior may be underspecified, the diff too broad, a repository fact missing, or a boundary leaking. Fix that problem or route the structural part to [Skeleton](../skeleton/guide.md).
 

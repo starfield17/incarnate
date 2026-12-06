@@ -15,6 +15,7 @@
 - <repo-specific boundary rule> — <actual checker/config path>
 - <checked source/tests; strictness and exception config paths>
 - <measurement files whose changes require separate review under Metabolism>
+- (T3/T4 or shared repos) Tracked files stay host-agnostic: keep developer home paths, local toolchains, and hostnames in env/`PATH` rather than committed files; resolve external paths by override → discovery → clear error; use synthetic fixtures in tests — <host-leak check in aggregate check command>
 
 List actual enforced policy; do not paste generic design advice. Explain a
 necessary judgment-only limitation as such, with its observation/review owner.
